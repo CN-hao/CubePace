@@ -1,3 +1,4 @@
+import { Button } from '@base-ui/react/button'
 import { ChevronRight, History, MoreHorizontal } from 'lucide-react'
 import type { Language, Messages } from '../../app/strings'
 import { formatResult } from '../timer/clock'
@@ -19,19 +20,19 @@ export function SolveList({ solves, t, language, all, showAll, edit }: {
   return <section className={styles.panel} aria-label={all ? t.history : t.recent}>
     <div className={styles.header}>
       <h2><History size={19} /> {all ? t.history : t.recent}</h2>
-      {!all && solves.length > 0 && <button className={styles.link} onClick={showAll}>{t.all} <ChevronRight size={15} /></button>}
+      {!all && solves.length > 0 && <Button className={styles.link} onClick={showAll}>{t.all} <ChevronRight size={15} /></Button>}
     </div>
     {visible.length === 0 ? <div className={styles.empty}>
       <strong>{t.empty}</strong>
       {all && <p>{t.emptyHint}</p>}
     </div> : <ol className={styles.rows}>
       {visible.map((solve, index) => <li key={solve.id}>
-        <button className={styles.row} onClick={() => edit(solve)} aria-label={t.edit + ' ' + formatResult(solve.ms, solve.penalty)}>
+        <Button className={styles.row} onClick={() => edit(solve)} aria-label={t.edit + ' ' + formatResult(solve.ms, solve.penalty)}>
           <span className={styles.index}>{String(solves.length - index).padStart(2, '0')}</span>
           <strong>{formatResult(solve.ms, solve.penalty)}</strong>
           <time dateTime={new Date(solve.createdAt).toISOString()}>{date.format(solve.createdAt)}</time>
           <MoreHorizontal size={16} />
-        </button>
+        </Button>
       </li>)}
     </ol>}
   </section>

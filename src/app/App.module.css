@@ -26,12 +26,8 @@
 .heading { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 18px; min-height: 40px; }
 .heading h1:not(.visuallyHidden) { font: 735 2.2rem/1.05 var(--display); letter-spacing: -.045em; }
 .sessions { margin-inline-start: auto; display: flex; align-items: center; gap: 3px; min-width: 0; }
-.select { position: relative; display: flex; color: var(--muted); min-width: 0; }
-.select svg:first-child { position: absolute; left: 5px; top: 13px; pointer-events: none; }
-.select svg:last-child { position: absolute; right: 5px; top: 15px; pointer-events: none; }
-.select select { height: 44px; min-width: 130px; max-width: min(240px, 49vw); padding: 0 25px 0 30px; border: 0; border-radius: 7px; appearance: none; background: transparent; color: var(--ink); text-overflow: ellipsis; font-size: .82rem; font-weight: 640; cursor: pointer; }
-.select select:hover { background: #22261a80; }
-.select option { background: var(--surface); }
+.sessions .sessionSelect { min-width: 130px; max-width: min(240px, 49vw); border-color: transparent; background: transparent; }
+.sessions .sessionSelect:hover:not(:disabled), .sessions .sessionSelect[data-popup-open] { background: var(--control-hover); }
 .practice { min-width: 0; }
 .timerArea { position: relative; container-type: inline-size; }
 .scramble { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: start; padding: 13px 0 15px; border-top: 1px solid var(--border); }
@@ -69,20 +65,20 @@
 @media (max-width: 800px) {
   .workspace > .solves { display: none; }
 }
-.dialog { width: min(480px, calc(100% - 32px)); max-height: calc(100dvh - 40px); padding: 22px; border: 1px solid #3c4035; border-radius: 15px; box-shadow: 0 15px 70px #000a; color: var(--ink); background: var(--surface); }
-.dialog::backdrop { background: #000a; }
+.backdrop { position: fixed; inset: 0; z-index: 3; background: #000a; }
+.dialog { position: fixed; inset: 50% auto auto 50%; z-index: 4; transform: translate(-50%, -50%); width: min(480px, calc(100% - 32px)); max-height: calc(100dvh - 40px); overflow: auto; padding: 22px; border: 1px solid #3c4035; border-radius: 15px; box-shadow: 0 15px 70px #000a; color: var(--ink); background: var(--surface); }
 .dialogHeader { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 13px; }
 .dialogHeader h2 { font: 720 1.4rem var(--display); }
 .setting { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 13px 0; border-top: 1px solid var(--border); font-size: .93rem; font-weight: 650; }
-.setting span svg { margin-right: 4px; vertical-align: text-bottom; color: var(--accent); }
+.setting > span svg { margin-right: 4px; vertical-align: text-bottom; color: var(--accent); }
 .setting small, .data p { display: block; margin-top: 6px; color: var(--muted); font-size: .83rem; line-height: 1.5; font-weight: 450; }
-.setting select, .form input { color: var(--ink); border: 1px solid var(--border); padding: 8px; border-radius: 7px; background: #0e100c; }
+.form input { color: var(--ink); border: 1px solid var(--border); padding: 8px; border-radius: 7px; background: #0e100c; }
 .setting input { flex: none; accent-color: var(--accent); width: 19px; height: 19px; }
 .data { padding-top: 13px; border-top: 1px solid var(--border); }
 .data h3 { font-size: .93rem; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .secondary, .primary, .danger { display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid var(--border); border-radius: 7px; padding: 9px 12px; color: var(--ink); background: #171a13; font-size: .87rem; font-weight: 660; }
-.secondary:hover, .secondary[aria-pressed=true] { background: #262d19; border-color: #657640; color: var(--accent); }
+.secondary:hover, .secondary[aria-pressed=true] { background: var(--control-hover); border-color: #657640; color: var(--accent); }
 .primary { color: #101408; background: var(--accent); border-color: var(--accent); }
 .primary:hover { background: #edffab; }
 .danger { color: #ffb1b5; }
@@ -117,5 +113,5 @@
   .nav { gap: 13px; justify-content: center; }
   .nav button { font-size: .76rem; padding: 0 2px; }
   .nav svg { display: none; }
-  .select select { min-width: 105px; }
+  .sessions .sessionSelect { min-width: 105px; }
 }

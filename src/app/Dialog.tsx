@@ -1,27 +1,25 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import type { ReactNode, RefObject } from 'react'
+import { Dialog as Primitive } from '@base-ui/react/dialog'
 import { X } from 'lucide-react'
 import styles from './App.module.css'
 
-export function Dialog({ title, closeLabel, close, children }: {
+export function Dialog({ title, closeLabel, close, initialFocus, children }: {
   title: string
   closeLabel: string
   close: () => void
+  initialFocus?: RefObject<HTMLElement | null>
   children: ReactNode
 }) {
-  const dialog = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
-    const element = dialog.current
-    element?.showModal()
-    return () => element?.close()
-  }, [])
-  return <dialog ref={dialog} className={styles.dialog} aria-labelledby="dialog-title" onCancel={(event) => {
-    event.preventDefault()
-    close()
-  }}>
-    <div className={styles.dialogHeader}>
-      <h2 id="dialog-title">{title}</h2>
-      <button type="button" className={styles.icon} aria-label={closeLabel} onClick={close}><X size={20} /></button>
-    </div>
-    {children}
-  </dialog>
+  return <Primitive.Root open disablePointerDismissal onOpenChange={(open) => { if (!open) close() }}>
+    <Primitive.Portal>
+      <Primitive.Backdrop className={styles.backdrop} />
+      <Primitive.Popup className={styles.dialog} initialFocus={initialFocus}>
+        <div className={styles.dialogHeader}>
+          <Primitive.Title>{title}</Primitive.Title>
+          <Primitive.Close className={styles.icon} aria-label={closeLabel}><X size={20} /></Primitive.Close>
+        </div>
+        {children}
+      </Primitive.Popup>
+    </Primitive.Portal>
+  </Primitive.Root>
 }

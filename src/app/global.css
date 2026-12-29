@@ -12,6 +12,7 @@
   --accent: #d8ff53;
   --border: #30322d;
   --surface: #141513;
+  --control-hover: #262d19;
   --display: 'Bricolage Grotesque Variable', 'Inter Variable', 'Microsoft YaHei UI', system-ui, sans-serif;
 }
 * { box-sizing: border-box; }

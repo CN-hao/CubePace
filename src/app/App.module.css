@@ -1,10 +1,13 @@
 .shell {
+  display: flex;
+  flex-direction: column;
   min-height: 100dvh;
+  --workspace-width: min(2400px, calc(100% - clamp(68px, 8vw, 144px)));
   background: radial-gradient(ellipse 70% 390px at 50% 320px, #1b2014 0%, #10120e 53%, transparent 100%), #0b0c0d;
 }
 .visuallyHidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .top { border-bottom: 1px solid var(--border); }
-.topInner { width: min(1312px, calc(100% - 88px)); min-height: 70px; margin-inline: auto; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+.topInner { width: var(--workspace-width); min-height: 70px; margin-inline: auto; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
 .topInner > .icon { justify-self: end; }
 .brand { display: inline-flex; align-items: center; justify-self: start; gap: 10px; background: none; border: 0; color: var(--ink); font: 770 1.35rem/1 var(--display); padding: 0; letter-spacing: -.055em; }
 .mark { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; color: #101408; background: var(--accent); }
@@ -17,8 +20,9 @@
 .nav button:hover:not(:disabled) { color: var(--ink); }
 .icon { flex: none; display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 8px; background: transparent; border: 0; color: var(--muted); transition: background .15s, color .15s; }
 .icon:hover:not(:disabled) { background: #292e21; color: var(--accent); }
-.main, .historyPage { width: min(1192px, calc(100% - 68px)); margin-inline: auto; padding-block: 26px 44px; }
-.historyPage { max-width: 790px; }
+.main, .historyPage { margin-inline: auto; padding-block: 26px 44px; }
+.main { width: var(--workspace-width); }
+.historyPage { width: min(790px, calc(100% - 68px)); }
 .heading { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 18px; min-height: 40px; }
 .heading h1:not(.visuallyHidden) { font: 735 2.2rem/1.05 var(--display); letter-spacing: -.045em; }
 .sessions { margin-inline-start: auto; display: flex; align-items: center; gap: 3px; min-width: 0; }
@@ -28,10 +32,8 @@
 .select select { height: 44px; min-width: 130px; max-width: min(240px, 49vw); padding: 0 25px 0 30px; border: 0; border-radius: 7px; appearance: none; background: transparent; color: var(--ink); text-overflow: ellipsis; font-size: .82rem; font-weight: 640; cursor: pointer; }
 .select select:hover { background: #22261a80; }
 .select option { background: var(--surface); }
-.workspace { display: grid; grid-template-columns: minmax(0, 1fr) clamp(245px, 25vw, 310px); align-items: start; gap: clamp(24px, 3vw, 40px); }
 .practice { min-width: 0; }
-.timerArea { position: relative; }
-.workspace > .solves { border-inline-start: 1px solid var(--border); padding-inline-start: clamp(20px, 2.5vw, 32px); }
+.timerArea { position: relative; container-type: inline-size; }
 .scramble { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: start; padding: 13px 0 15px; border-top: 1px solid var(--border); }
 .scrambleHead { display: flex; align-items: center; gap: 8px; align-self: center; }
 .scramble h2 { color: var(--muted); font-size: .78rem; font-weight: 630; }
@@ -49,8 +51,22 @@
 .workspace .stats { display: grid; border-top: 0; padding: 8px 0 17px; gap: 10px; }
 .workspace .stats > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .workspace .stats strong { font-size: 1.16rem; }
+@media (width > 800px) {
+  .main { display: flex; flex-direction: column; flex: 1; }
+  .workspace {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(245px, 22vw, 380px);
+    gap: clamp(24px, 3vw, 56px);
+  }
+  .practice { display: flex; flex-direction: column; }
+  .timerArea { flex: 1; display: grid; }
+  .workspace > .solves {
+    border-inline-start: 1px solid var(--border);
+    padding-inline-start: clamp(20px, 2.5vw, 36px);
+  }
+}
 @media (max-width: 800px) {
-  .workspace { display: block; }
   .workspace > .solves { display: none; }
 }
 .dialog { width: min(480px, calc(100% - 32px)); max-height: calc(100dvh - 40px); padding: 22px; border: 1px solid #3c4035; border-radius: 15px; box-shadow: 0 15px 70px #000a; color: var(--ink); background: var(--surface); }

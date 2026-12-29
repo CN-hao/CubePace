@@ -40,6 +40,28 @@ test('keyboard flow saves, edits, deletes and restores a solve', async ({ page }
   await expect(page.getByRole('button', { name: /Edit solve .*\+$/ })).toBeVisible()
 })
 
+test('desktop practice fills the window with scores beside the timer', async ({ page }) => {
+  await openPractice(page)
+  const timer = page.locator('[data-timer]')
+  const scores = page.getByRole('region', { name: 'Recent solves' })
+
+  for (const viewport of [{ width: 801, height: 600 }, { width: 1920, height: 1080 }, { width: 2560, height: 1440 }]) {
+    await page.setViewportSize(viewport)
+    const timerBox = await timer.boundingBox()
+    const scoresBox = await scores.boundingBox()
+    if (!timerBox || !scoresBox) throw new Error('Missing desktop practice layout')
+
+    expect(timerBox.x).toBeLessThan(viewport.width * .05)
+    expect(scoresBox.x).toBeGreaterThan(timerBox.x + timerBox.width)
+    expect(viewport.width - (scoresBox.x + scoresBox.width)).toBeLessThan(viewport.width * .05)
+    expect(viewport.height - (timerBox.y + timerBox.height)).toBeLessThanOrEqual(60)
+    expect(await page.evaluate(() => ({
+      width: document.documentElement.scrollWidth,
+      height: document.documentElement.scrollHeight,
+    }))).toEqual(viewport)
+  }
+})
+
 test('dismisses the first-use guide across reloads', async ({ page }) => {
   await openPractice(page)
   const guide = page.getByRole('button', { name: 'Dismiss timer guide' })

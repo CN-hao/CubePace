@@ -31,9 +31,9 @@
   .touch { display: inline; }
 }
 @media (width > 800px) {
-  .timer { min-height: clamp(220px, 38dvh, 430px); }
-  .digits { font-size: clamp(6rem, min(25cqi, 32dvh), 21rem); }
-  .digits[data-wide] { font-size: clamp(3rem, min(17cqi, 27dvh), 17rem); }
+  .timer { min-height: 0; }
+  .digits { font-size: clamp(5.5rem, min(25cqi, 50cqb), 21rem); }
+  .digits[data-wide] { font-size: clamp(3rem, min(17cqi, 44cqb), 17rem); }
   .guide { bottom: clamp(3px, 12%, 96px); }
 }
 @media (max-width: 680px) {

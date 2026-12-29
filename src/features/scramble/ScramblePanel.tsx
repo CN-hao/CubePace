@@ -10,8 +10,6 @@ export function ScramblePanel({ scramble, state, t, actions }: {
   t: Messages
   actions: ReactNode
 }) {
-  const hasPreview = Boolean(scramble) && state !== 'error'
-
   return <section className={styles.panel} aria-label={t.scramble}>
     <div className={styles.header}>
       <div className={styles.heading}>
@@ -20,13 +18,14 @@ export function ScramblePanel({ scramble, state, t, actions }: {
       </div>
       <div className={styles.actions}>{actions}</div>
     </div>
-    <div className={styles.content}>
-      <p data-testid="scramble" className={styles.moves} aria-busy={state === 'pending'}>
-        {state === 'error' ? t.scrambleError : scramble || t.generating}
-      </p>
-      <div className={styles.preview} role={hasPreview ? 'img' : undefined} aria-label={hasPreview ? t.preview : undefined}>
-        {hasPreview && <Suspense fallback={null}><Preview scramble={scramble} /></Suspense>}
-      </div>
-    </div>
+    <p data-testid="scramble" className={styles.moves} aria-busy={state === 'pending'}>
+      {state === 'error' ? t.scrambleError : scramble || t.generating}
+    </p>
   </section>
+}
+
+export function ScramblePreviewSlot({ scramble, label }: { scramble: string; label: string }) {
+  return <div className={styles.preview} role={scramble ? 'img' : undefined} aria-label={scramble ? label : undefined}>
+    {scramble && <Suspense fallback={null}><Preview scramble={scramble} /></Suspense>}
+  </div>
 }

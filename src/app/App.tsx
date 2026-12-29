@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { Box, Check, Copy, Download, FolderPlus, Globe2, History, Layers3, RefreshCw, Settings2, Timer as TimerIcon, Upload, X } from 'lucide-react'
 import { liveQuery } from 'dexie'
 import { SelectField } from '../components/SelectField'
-import { ScramblePanel } from '../features/scramble/ScramblePanel'
+import { ScramblePanel, ScramblePreviewSlot } from '../features/scramble/ScramblePanel'
 import { RecordCelebration } from '../features/timer/RecordCelebration'
 import { Timer } from '../features/timer/Timer'
 import { TimerGuide } from '../features/timer/TimerGuide'
@@ -228,6 +228,7 @@ export function App() {
           {pendingSolve && !saving && <div className={styles.error} role="alert">
             {t.saveError} <Button className={styles.secondary} onClick={() => void saveSolve(pendingSolve)}>{t.retry}</Button>
           </div>}
+          <ScramblePreviewSlot scramble={scrambleState === 'error' ? '' : scramble} label={t.preview} />
         </div>
         <aside className={practiceStyles.sidebar} aria-label={sessionName}>{scores}</aside>
       </div> : scores}

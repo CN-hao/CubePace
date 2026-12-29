@@ -6,17 +6,17 @@
 .event { color: var(--accent); font-size: .75rem; font-weight: 720; font-variant-numeric: tabular-nums; }
 .event::before { content: '·'; color: var(--muted); margin-inline-end: 8px; }
 .actions { gap: 5px; }
-.content {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(80px, 14%, 144px);
-  align-items: center;
-  gap: clamp(10px, 2vw, 24px);
-}
 .moves {
+  margin-block-start: clamp(4px, 1vw, 14px);
   color: var(--ink);
   text-align: center;
   font: 660 clamp(1rem, 2vw, 1.47rem)/1.6 'Inter Variable', 'Microsoft YaHei UI', sans-serif;
   word-spacing: .17em;
   overflow-wrap: break-word;
 }
-.preview { aspect-ratio: 4 / 3; pointer-events: none; }
+.preview {
+  inline-size: clamp(132px, min(16vw, 23dvh), 224px);
+  aspect-ratio: 4 / 3;
+  flex: none;
+  pointer-events: none;
+}

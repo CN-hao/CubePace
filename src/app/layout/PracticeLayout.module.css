@@ -10,7 +10,7 @@
     gap: clamp(24px, 3vw, 56px);
   }
   .practice { display: flex; flex-direction: column; }
-  .timerArea { flex: 1; display: grid; }
+  .timerArea { flex: 1; display: grid; container-type: size; min-block-size: 190px; }
   .sidebar {
     display: flex;
     flex-direction: column;

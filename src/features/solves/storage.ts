@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie'
-import type { Solve } from './stats'
+import { personalRecords, type Solve } from './stats'
 
 export interface Session {
   id: string
@@ -74,5 +74,16 @@ export async function importTraining(content: string) {
       await db.solves.add(solve)
       currentSolves.add(solve.id)
     }
+  })
+}
+
+export function savePracticeSolve(solve: Solve) {
+  return db.transaction('rw', db.solves, async () => {
+    if (await db.solves.get(solve.id)) return []
+    const previous = await db.solves.where('sessionId').equals(solve.sessionId).toArray()
+    previous.sort((a, b) => b.createdAt - a.createdAt)
+    const records = personalRecords(solve, previous)
+    await db.solves.add(solve)
+    return records
   })
 }

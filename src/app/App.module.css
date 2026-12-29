@@ -32,6 +32,7 @@
 .select option { background: var(--surface); }
 .workspace { display: grid; grid-template-columns: minmax(0, 1fr) clamp(245px, 25vw, 310px); align-items: start; gap: clamp(24px, 3vw, 40px); }
 .practice { min-width: 0; }
+.timerArea { position: relative; }
 .workspace > .solves { border-inline-start: 1px solid var(--border); padding-inline-start: clamp(20px, 2.5vw, 32px); }
 .scramble { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: start; padding: 13px 0 15px; border-top: 1px solid var(--border); }
 .scrambleHead { display: flex; align-items: center; gap: 8px; align-self: center; }

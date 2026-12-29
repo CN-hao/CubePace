@@ -92,3 +92,64 @@ test.describe('touch practice', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
   })
 })
+
+for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+  test.describe('personal best with motion set to ' + reducedMotion, () => {
+    test.use({ reducedMotion, hasTouch: reducedMotion === 'no-preference' })
+
+    test('celebrates a new result once without intercepting the timer', async ({ page, context }) => {
+      await openPractice(page)
+      const timer = page.locator('[data-timer]')
+      await page.getByRole('button', { name: 'Settings' }).click()
+      await page.locator('input[type=file]').setInputFiles({
+        name: 'history.json',
+        mimeType: 'application/json',
+        buffer: Buffer.from(JSON.stringify({
+          format: 'cubepace', version: 1, sessions: [{ id: 'default', name: '', createdAt: 0 }],
+          solves: Array.from({ length: 12 }, (_, n) => ({
+            id: String(n), sessionId: 'default', createdAt: 12 - n, scramble: 'R U',
+            ms: n < 2 ? 60000 : 70000, penalty: 'none',
+          })),
+        })),
+      })
+      await expect(page.getByText('Backup imported')).toBeVisible()
+      await expect(page.getByText('New personal best')).toHaveCount(0)
+      await page.keyboard.down('Space')
+      await expect(timer).toHaveAttribute('data-tone', 'ready')
+      await page.keyboard.up('Space')
+      await page.keyboard.press('Space')
+      const celebration = page.getByRole('status').filter({ hasText: 'New personal best' })
+      await expect(celebration).toBeVisible()
+      await expect(celebration.getByRole('listitem')).toHaveCount(3)
+      const canvas = page.locator('canvas')
+      if (reducedMotion === 'reduce') {
+        await expect(canvas).toBeHidden()
+      } else {
+        await expect.poll(() => canvas.evaluate((element: HTMLCanvasElement) => {
+          const context = element.getContext('2d')
+          return context?.getImageData(0, 0, element.width, element.height).data
+            .some((value, index) => index % 4 === 3 && value > 0)
+        })).toBe(true)
+      }
+      await expect(page.getByRole('button', { name: 'Next scramble' })).toBeEnabled()
+      if (reducedMotion === 'no-preference') {
+        const box = await timer.boundingBox()
+        if (!box) throw new Error('Missing timer')
+        const cdp = await context.newCDPSession(page)
+        const point = { x: Math.round(box.x + box.width / 2), y: Math.round(box.y + 16) }
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
+        await expect(timer).toHaveAttribute('data-tone', 'ready')
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+      } else {
+        await page.keyboard.down('Space')
+        await expect(timer).toHaveAttribute('data-tone', 'ready')
+        await page.keyboard.up('Space')
+      }
+      await expect(celebration).toHaveCount(0)
+      await expect(timer).toHaveAttribute('data-phase', 'running')
+      await page.reload()
+      await expect(page.getByRole('button', { name: 'Next scramble' })).toBeEnabled()
+      await expect(celebration).toHaveCount(0)
+    })
+  })
+}

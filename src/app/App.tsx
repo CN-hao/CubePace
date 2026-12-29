@@ -1,10 +1,11 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { Box, Check, ChevronDown, Copy, Download, FolderPlus, Globe2, History, Layers3, RefreshCw, Settings2, Timer as TimerIcon, Trophy, Upload, X } from 'lucide-react'
 import { liveQuery } from 'dexie'
+import { RecordCelebration } from '../features/timer/RecordCelebration'
 import { Timer } from '../features/timer/Timer'
 import { formatResult, formatTime, type Penalty } from '../features/timer/clock'
-import { average, best, type Solve } from '../features/solves/stats'
-import { db, exportTraining, importTraining, INITIAL_SESSION, readTraining, type Session } from '../features/solves/storage'
+import { average, best, type PersonalRecord, type Solve } from '../features/solves/stats'
+import { db, exportTraining, importTraining, INITIAL_SESSION, readTraining, savePracticeSolve, type Session } from '../features/solves/storage'
 import { SolveList } from '../features/solves/SolveList'
 import { copy, type Language } from './strings'
 import { Dialog } from './Dialog'
@@ -32,6 +33,7 @@ export function App() {
   const [scrambleState, setScrambleState] = useState<'pending' | 'ready' | 'error'>('pending')
   const [active, setActive] = useState(false)
   const [pendingSolve, setPendingSolve] = useState<Solve | null>(null)
+  const [celebration, setCelebration] = useState<{ id: string; records: PersonalRecord[] } | null>(null)
   const [saving, setSaving] = useState(false)
   const [notice, setNotice] = useState<{ message: string; undo?: () => void } | null>(null)
   const input = useRef<HTMLInputElement>(null)
@@ -60,6 +62,12 @@ export function App() {
     return () => window.clearTimeout(timeout)
   }, [notice])
 
+  useEffect(() => {
+    if (!celebration) return
+    const timeout = window.setTimeout(() => setCelebration(null), 3600)
+    return () => window.clearTimeout(timeout)
+  }, [celebration])
+
   async function nextScramble() {
     setScrambleState('pending')
     try {
@@ -79,6 +87,7 @@ export function App() {
   const selectionLocked = active || saving || Boolean(pendingSolve)
 
   function selectSession(id: string) {
+    setCelebration(null)
     setSessionId(id)
     setPreference('session', id)
   }
@@ -87,7 +96,8 @@ export function App() {
     setSaving(true)
     setPendingSolve(solve)
     try {
-      await db.solves.put(solve)
+      const records = await savePracticeSolve(solve)
+      if (records.length) setCelebration({ id: solve.id, records })
       setSolves((items) => [solve, ...items.filter((item) => item.id !== solve.id)].sort((a, b) => b.createdAt - a.createdAt))
       setPendingSolve(null)
       void nextScramble()
@@ -156,7 +166,7 @@ export function App() {
           <button type="button" aria-current={page === 'practice' ? 'page' : undefined} disabled={selectionLocked && page !== 'practice'} onClick={() => setPage('practice')}>
             <TimerIcon size={17} /> {t.practice}
           </button>
-          <button type="button" aria-current={page === 'history' ? 'page' : undefined} disabled={selectionLocked} onClick={() => setPage('history')}>
+          <button type="button" aria-current={page === 'history' ? 'page' : undefined} disabled={selectionLocked} onClick={() => { setCelebration(null); setPage('history') }}>
             <History size={17} /> {t.history}
           </button>
         </nav>
@@ -200,12 +210,18 @@ export function App() {
               <button className={styles.icon} aria-label={t.next} title={t.next} disabled={selectionLocked || scrambleState === 'pending'} onClick={() => void nextScramble()}><RefreshCw size={18} /></button>
             </div>
           </section>
-          <Timer key={session?.id} enabled={scrambleState === 'ready' && storage === 'ready' && !pendingSolve}
-            t={t} inspection={inspection} last={pendingSolve ?? latest} onActivity={setActive} onSolve={(ms, penalty) => {
-              if (!session) return
-              void saveSolve({ id: crypto.randomUUID(), sessionId: session.id, ms, penalty, scramble, createdAt: Date.now() })
-            }}
-          />
+          <div className={styles.timerArea}>
+            <Timer key={session?.id} enabled={scrambleState === 'ready' && storage === 'ready' && !pendingSolve}
+              t={t} inspection={inspection} last={pendingSolve ?? latest} onActivity={(isActive) => {
+                setActive(isActive)
+                if (isActive) setCelebration(null)
+              }} onSolve={(ms, penalty) => {
+                if (!session) return
+                void saveSolve({ id: crypto.randomUUID(), sessionId: session.id, ms, penalty, scramble, createdAt: Date.now() })
+              }}
+            />
+            {celebration && <RecordCelebration key={celebration.id} records={celebration.records} t={t} />}
+          </div>
           {pendingSolve && !saving && <div className={styles.error} role="alert">
             {t.saveError} <button className={styles.secondary} onClick={() => void saveSolve(pendingSolve)}>{t.retry}</button>
           </div>}
@@ -217,7 +233,7 @@ export function App() {
             <div><span>ao5</span><strong title={t.ao5}>{showValue(average(currentSolves, 5))}</strong></div>
             <div><span>ao12</span><strong title={t.ao12}>{showValue(average(currentSolves, 12))}</strong></div>
           </section>
-          <SolveList solves={currentSolves} t={t} language={language} all={page === 'history'} showAll={() => { if (!selectionLocked) setPage('history') }}
+          <SolveList solves={currentSolves} t={t} language={language} all={page === 'history'} showAll={() => { if (!selectionLocked) { setCelebration(null); setPage('history') } }}
             edit={(solve) => { if (!selectionLocked) setModal(solve) }} />
         </aside>
       </div>

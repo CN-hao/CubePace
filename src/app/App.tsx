@@ -176,10 +176,7 @@ export function App() {
 
     <main className={page === 'practice' ? styles.main : styles.historyPage}>
       <div className={styles.heading}>
-        <div>
-          <h1 className={page === 'practice' ? styles.visuallyHidden : undefined}>{page === 'practice' ? t.practice : t.history}</h1>
-          <div className={styles.local}><span />{t.local}</div>
-        </div>
+        <h1 className={page === 'practice' ? styles.visuallyHidden : undefined}>{page === 'practice' ? t.practice : t.history}</h1>
         <div className={styles.sessions}>
           <div className={styles.select}>
             <Layers3 size={18} aria-hidden="true" />

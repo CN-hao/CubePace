@@ -1,6 +1,6 @@
 export const copy = {
   zh: {
-    practice: '练习', history: '成绩', settings: '设置', local: '本机存储', session: '训练分组',
+    practice: '练习', history: '成绩', settings: '设置', session: '训练分组',
     defaultSession: '日常练习', newSession: '新建分组', sessionName: '分组名称', create: '创建分组',
     scramble: '打乱公式', generating: '正在生成打乱…', scrambleError: '打乱生成失败，请重试。',
     next: '下一条打乱', copy: '复制打乱', copied: '已复制打乱', copyError: '无法复制，请选中文本后复制',
@@ -18,7 +18,7 @@ export const copy = {
     saveError: '成绩未能保存。', retry: '重试', keyboard: '空格键', countUnit: '次复原',
   },
   en: {
-    practice: 'Practice', history: 'Solves', settings: 'Settings', local: 'Stored on device', session: 'Session',
+    practice: 'Practice', history: 'Solves', settings: 'Settings', session: 'Session',
     defaultSession: 'Daily practice', newSession: 'New session', sessionName: 'Session name', create: 'Create session',
     scramble: 'Scramble', generating: 'Generating scramble…', scrambleError: 'Could not generate a scramble. Try again.',
     next: 'Next scramble', copy: 'Copy scramble', copied: 'Scramble copied', copyError: 'Select the scramble to copy it',

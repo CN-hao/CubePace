@@ -1,0 +1,86 @@
+import { test, expect, type Page } from '@playwright/test'
+
+async function openPractice(page: Page) {
+  await page.addInitScript(() => {
+    const attach = Element.prototype.attachShadow
+    Element.prototype.attachShadow = function (options) {
+      return attach.call(this, { ...options, mode: 'open' })
+    }
+  })
+  await page.goto('/')
+  await expect(page.getByTestId('scramble')).toHaveText(/^[ULFRBD]['2 ]/)
+  await expect(page.getByRole('button', { name: 'Next scramble' })).toBeEnabled()
+  await expect(page.getByRole('combobox', { name: 'Session' })).toBeEnabled()
+  await expect(page.locator('twisty-player svg').first()).toBeVisible()
+}
+
+test('keyboard flow saves, edits, deletes and restores a solve', async ({ page }, info) => {
+  await openPractice(page)
+  await page.screenshot({ path: info.outputPath('desktop.png'), animations: 'disabled' })
+  await page.keyboard.down('Space')
+  await expect(page.locator('[data-timer]')).toHaveAttribute('data-tone', 'ready')
+  await page.keyboard.up('Space')
+  await expect(page.locator('[data-timer]')).toHaveAttribute('data-phase', 'running')
+  await page.keyboard.press('Space')
+  await expect(page.getByRole('button', { name: /^Edit solve/ })).toHaveCount(1)
+  await page.reload()
+  await page.getByRole('button', { name: /^Edit solve/ }).click()
+  await page.getByRole('button', { name: '+2', exact: true }).click()
+  await expect(page.getByRole('button', { name: /Edit solve .*\+$/ })).toBeVisible()
+  await page.getByRole('button', { name: /^Edit solve/ }).click()
+  await page.getByRole('button', { name: 'Delete solve' }).click()
+  await expect(page.getByText('No solves yet')).toBeVisible()
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(page.getByRole('button', { name: /Edit solve .*\+$/ })).toBeVisible()
+})
+
+test('sessions, language and backup files work across reloads', async ({ page }) => {
+  await openPractice(page)
+  await page.getByRole('button', { name: 'New session' }).click()
+  await page.getByLabel('Session name').fill('Warmup')
+  await page.getByRole('button', { name: 'Create session' }).click()
+  await expect(page.getByRole('combobox', { name: 'Session' }).locator('option:checked')).toHaveText('Warmup')
+  await page.getByRole('button', { name: 'Settings' }).click()
+  await page.getByLabel('Language').selectOption('zh')
+  await expect(page.getByRole('heading', { name: '设置' })).toBeVisible()
+  const download = page.waitForEvent('download')
+  await page.getByRole('button', { name: '导出备份' }).click()
+  expect((await download).suggestedFilename()).toMatch(/^cubepace-.*\.json$/)
+  const backup = {
+    format: 'cubepace', version: 1, sessions: [{ id: 'imported', name: 'Imported', createdAt: 1 }],
+    solves: [{ id: 'solve', sessionId: 'imported', ms: 15000, penalty: 'none', scramble: 'R U', createdAt: 1 }],
+  }
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'backup.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(backup)),
+  })
+  await expect(page.getByText('备份已导入')).toBeVisible()
+  await page.getByRole('combobox', { name: '训练分组' }).selectOption('imported')
+  await expect(page.getByRole('button', { name: '编辑成绩 15.00' })).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('combobox', { name: '训练分组' }).locator('option:checked')).toHaveText('Imported')
+  await expect(page.getByRole('button', { name: '编辑成绩 15.00' })).toBeVisible()
+})
+
+test.describe('touch practice', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+
+  test('hold and release on a mobile viewport', async ({ page, context }, info) => {
+    await openPractice(page)
+    await expect(page.getByText('Press and hold, then release to start', { exact: true })).toBeVisible()
+    const timer = page.locator('[data-timer]')
+    const box = await timer.boundingBox()
+    if (!box) throw new Error('Missing timer')
+    const cdp = await context.newCDPSession(page)
+    const point = { x: Math.round(box.x + box.width / 2), y: Math.round(box.y + box.height / 2) }
+    await page.screenshot({ path: info.outputPath('mobile.png'), fullPage: true, animations: 'disabled' })
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
+    await expect(timer).toHaveAttribute('data-tone', 'ready')
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await expect(timer).toHaveAttribute('data-phase', 'running')
+    await timer.tap()
+    await expect(page.getByRole('button', { name: /^Edit solve/ })).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+  })
+})

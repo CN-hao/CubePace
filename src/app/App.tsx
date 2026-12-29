@@ -1,17 +1,20 @@
 import { Button } from '@base-ui/react/button'
 import { lazy, Suspense, useEffect, useRef, useState, type ChangeEvent } from 'react'
-import { Box, Check, Copy, Download, FolderPlus, Globe2, History, Layers3, RefreshCw, Settings2, Timer as TimerIcon, Trophy, Upload, X } from 'lucide-react'
+import { Box, Check, Copy, Download, FolderPlus, Globe2, History, Layers3, RefreshCw, Settings2, Timer as TimerIcon, Upload, X } from 'lucide-react'
 import { liveQuery } from 'dexie'
 import { SelectField } from '../components/SelectField'
 import { RecordCelebration } from '../features/timer/RecordCelebration'
 import { Timer } from '../features/timer/Timer'
 import { TimerGuide } from '../features/timer/TimerGuide'
-import { formatResult, formatTime, type Penalty } from '../features/timer/clock'
-import { average, best, type PersonalRecord, type Solve } from '../features/solves/stats'
+import { formatResult, type Penalty } from '../features/timer/clock'
+import type { PersonalRecord, Solve } from '../features/solves/stats'
 import { db, exportTraining, importTraining, INITIAL_SESSION, readTraining, savePracticeSolve, type Session } from '../features/solves/storage'
 import { SolveList } from '../features/solves/SolveList'
+import { SolveSummary } from '../features/solves/SolveSummary'
 import { copy, type Language } from './strings'
 import { Dialog } from './Dialog'
+import { AppLayout } from './layout/AppLayout'
+import practiceStyles from './layout/PracticeLayout.module.css'
 import styles from './App.module.css'
 
 const Preview = lazy(() => import('../features/scramble/ScramblePreview'))
@@ -89,7 +92,6 @@ export function App() {
   const currentSolves = solves.filter((solve) => solve.sessionId === session?.id)
   const latest = currentSolves[0]
   const sessionName = session?.name || t.defaultSession
-  const showValue = (value: number | null) => value === null ? '—' : Number.isFinite(value) ? formatTime(value) : 'DNF'
   const selectionLocked = active || saving || Boolean(pendingSolve)
   const timerEnabled = scrambleState === 'ready' && storage === 'ready' && !pendingSolve
   const hasSolves = solves.length > 0
@@ -169,9 +171,15 @@ export function App() {
     }
   }
 
-  return <div className={styles.shell}>
-    <header className={styles.top}>
-      <div className={styles.topInner}>
+  const scores = <>
+    <SolveSummary solves={currentSolves} t={t} compact={page === 'practice'} />
+    <SolveList key={session?.id} solves={currentSolves} t={t} language={language} compact={page === 'practice'}
+      showAll={() => { if (!selectionLocked) { setCelebration(null); setPage('history') } }}
+      edit={(solve) => { if (!selectionLocked) setModal(solve) }} />
+  </>
+
+  return <>
+    <AppLayout mode={page === 'practice' ? 'workspace' : 'document'} header={<>
         <Button type="button" className={styles.brand} onClick={() => setPage('practice')} disabled={selectionLocked} aria-label="CubePace">
           <span className={styles.mark}><Box size={23} strokeWidth={1.9} /></span>
           <span>CubePace</span>
@@ -184,11 +192,8 @@ export function App() {
             <History size={17} /> {t.history}
           </Button>
         </nav>
-        <Button className={styles.icon} aria-label={t.settings} title={t.settings} disabled={selectionLocked} onClick={() => setModal('settings')}><Settings2 size={21} /></Button>
-      </div>
-    </header>
-
-    <main className={page === 'practice' ? styles.main : styles.historyPage}>
+        <Button className={`${styles.icon} ${styles.settingsButton}`} aria-label={t.settings} title={t.settings} disabled={selectionLocked} onClick={() => setModal('settings')}><Settings2 size={21} /></Button>
+    </>}>
       <div className={styles.heading}>
         <h1 className={page === 'practice' ? styles.visuallyHidden : undefined}>{page === 'practice' ? t.practice : t.history}</h1>
         <div className={styles.sessions}>
@@ -199,8 +204,8 @@ export function App() {
         </div>
       </div>
       {storage === 'error' && <p className={styles.error} role="alert">{t.loadError}</p>}
-      <div className={page === 'practice' ? styles.workspace : undefined}>
-        {page === 'practice' && <div className={styles.practice}>
+      {page === 'practice' ? <div className={practiceStyles.workspace}>
+        <div className={practiceStyles.practice}>
           <section className={styles.scramble} aria-label={t.scramble}>
             <div className={styles.scrambleHead}>
               <h2>{t.scramble}</h2>
@@ -217,7 +222,7 @@ export function App() {
               <Button className={styles.icon} aria-label={t.next} title={t.next} disabled={selectionLocked || scrambleState === 'pending'} onClick={() => void nextScramble()}><RefreshCw size={18} /></Button>
             </div>
           </section>
-          <div className={styles.timerArea}>
+          <div className={practiceStyles.timerArea}>
             <Timer key={session?.id} enabled={timerEnabled} showGuide={showGuide}
               t={t} inspection={inspection} last={pendingSolve ?? latest} onActivity={(isActive) => {
                 setActive(isActive)
@@ -233,19 +238,10 @@ export function App() {
           {pendingSolve && !saving && <div className={styles.error} role="alert">
             {t.saveError} <Button className={styles.secondary} onClick={() => void saveSolve(pendingSolve)}>{t.retry}</Button>
           </div>}
-        </div>}
-        <aside className={styles.solves} aria-label={sessionName}>
-          <section className={styles.stats} aria-label={t.result}>
-            <div><span><Layers3 size={16} /> {t.total}</span><strong>{currentSolves.length}</strong></div>
-            <div><span><Trophy size={16} /> {t.best}</span><strong>{showValue(best(currentSolves))}</strong></div>
-            <div><span>ao5</span><strong title={t.ao5}>{showValue(average(currentSolves, 5))}</strong></div>
-            <div><span>ao12</span><strong title={t.ao12}>{showValue(average(currentSolves, 12))}</strong></div>
-          </section>
-          <SolveList solves={currentSolves} t={t} language={language} all={page === 'history'} showAll={() => { if (!selectionLocked) { setCelebration(null); setPage('history') } }}
-            edit={(solve) => { if (!selectionLocked) setModal(solve) }} />
-        </aside>
-      </div>
-    </main>
+        </div>
+        <aside className={practiceStyles.sidebar} aria-label={sessionName}>{scores}</aside>
+      </div> : scores}
+    </AppLayout>
     <input ref={input} type="file" accept=".json,application/json" hidden onChange={(event) => void readBackup(event)} />
     {modal === 'preview' && <Dialog title={t.preview} closeLabel={t.close} close={() => setModal(null)}>
       <div className={styles.cube}><Suspense fallback={null}><Preview scramble={scramble} /></Suspense></div>
@@ -296,5 +292,5 @@ export function App() {
       {notice.undo && <Button onClick={notice.undo}>{t.undo}</Button>}
       <Button aria-label={t.close} onClick={() => setNotice(null)}><X size={16} /></Button>
     </div>}
-  </div>
+  </>
 }

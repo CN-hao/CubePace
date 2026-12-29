@@ -74,7 +74,7 @@ export function Timer({ enabled, inspection, showGuide, t, onSolve, onActivity, 
       }
       if (event.code !== 'Space' || event.altKey || event.ctrlKey || event.metaKey) return
       const target = event.target as HTMLElement | null
-      if (document.querySelector('[role="dialog"], [role="listbox"]') || target?.closest('input, textarea, select, button:not([data-timer]), a, [contenteditable="true"]')) return
+      if (document.querySelector('[role="dialog"], [role="listbox"]') || target?.closest('input, textarea, select, button:not([data-timer]), a, [tabindex="0"]:not([data-timer]), [contenteditable="true"]')) return
       event.preventDefault()
       if (!event.repeat) press('keyboard')
     }

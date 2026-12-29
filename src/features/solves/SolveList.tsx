@@ -5,28 +5,28 @@ import { formatResult } from '../timer/clock'
 import type { Solve } from './stats'
 import styles from './SolveList.module.css'
 
-export function SolveList({ solves, t, language, all, showAll, edit }: {
+export function SolveList({ solves, t, language, compact, showAll, edit }: {
   solves: Solve[]
   t: Messages
   language: Language
-  all: boolean
+  compact: boolean
   showAll: () => void
   edit: (solve: Solve) => void
 }) {
   const date = new Intl.DateTimeFormat(language === 'zh' ? 'zh-CN' : 'en', {
     month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit',
   })
-  const visible = all ? solves : solves.slice(0, 7)
-  return <section className={styles.panel} aria-label={all ? t.history : t.recent}>
+  const title = compact ? t.recent : t.history
+  return <section className={compact ? styles.compact : styles.panel} aria-label={title}>
     <div className={styles.header}>
-      <h2><History size={19} /> {all ? t.history : t.recent}</h2>
-      {!all && solves.length > 0 && <Button className={styles.link} onClick={showAll}>{t.all} <ChevronRight size={15} /></Button>}
+      <h2><History size={19} /> {title}</h2>
+      {compact && solves.length > 0 && <Button className={styles.link} onClick={showAll}>{t.all} <ChevronRight size={15} /></Button>}
     </div>
-    {visible.length === 0 ? <div className={styles.empty}>
+    {solves.length === 0 ? <div className={styles.empty}>
       <strong>{t.empty}</strong>
-      {all && <p>{t.emptyHint}</p>}
-    </div> : <ol className={styles.rows}>
-      {visible.map((solve, index) => <li key={solve.id}>
+      {!compact && <p>{t.emptyHint}</p>}
+    </div> : <ol className={styles.rows} tabIndex={compact ? 0 : undefined} aria-label={compact ? title : undefined}>
+      {solves.map((solve, index) => <li key={solve.id}>
         <Button className={styles.row} onClick={() => edit(solve)} aria-label={t.edit + ' ' + formatResult(solve.ms, solve.penalty)}>
           <span className={styles.index}>{String(solves.length - index).padStart(2, '0')}</span>
           <strong>{formatResult(solve.ms, solve.penalty)}</strong>

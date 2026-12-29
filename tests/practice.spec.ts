@@ -75,6 +75,55 @@ test('dismisses the first-use guide across reloads', async ({ page }) => {
   await expect(guide).toHaveCount(0)
 })
 
+test('practice scores resize and scroll independently of the page', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await openPractice(page)
+  await page.getByRole('button', { name: 'Settings' }).click()
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'history.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({
+      format: 'cubepace', version: 1, sessions: [{ id: 'default', name: '', createdAt: 0 }],
+      solves: Array.from({ length: 36 }, (_, index) => ({
+        id: String(index), sessionId: 'default', createdAt: 36 - index,
+        ms: 10000 + index * 100, penalty: 'none', scramble: 'R U',
+      })),
+    })),
+  })
+
+  const recent = page.getByRole('region', { name: 'Recent solves' })
+  const list = recent.getByRole('list', { name: 'Recent solves' })
+  await expect(list.getByRole('listitem')).toHaveCount(36)
+  const tallHeight = await list.evaluate((element) => element.clientHeight)
+  await page.setViewportSize({ width: 1440, height: 650 })
+  const shortHeight = await list.evaluate((element) => element.clientHeight)
+  expect(tallHeight - shortHeight).toBeGreaterThan(200)
+  await list.hover()
+  await page.mouse.wheel(0, 500)
+  await expect.poll(() => list.evaluate((element) => element.scrollTop)).toBeGreaterThan(0)
+  await expect(recent.getByRole('heading')).toBeInViewport()
+  expect(await page.evaluate(() => window.scrollY)).toBe(0)
+
+  await list.focus()
+  const scrollTop = await list.evaluate((element) => element.scrollTop)
+  await page.keyboard.press('Space')
+  await expect.poll(() => list.evaluate((element) => element.scrollTop)).toBeGreaterThan(scrollTop)
+  await expect(page.locator('[data-timer]')).toHaveAttribute('data-phase', 'idle')
+  const oldest = list.getByRole('button', { name: 'Edit solve 13.50' })
+  await oldest.click()
+  await expect(page.getByRole('dialog', { name: 'Edit solve' })).toBeVisible()
+  await page.keyboard.press('Escape')
+
+  await page.setViewportSize({ width: 320, height: 640 })
+  await expect(recent).toBeHidden()
+  await page.getByRole('navigation').getByRole('button', { name: 'Solves' }).click()
+  const history = page.getByRole('region', { name: 'Solves' })
+  await expect(history.getByRole('listitem')).toHaveCount(36)
+  await history.getByRole('button', { name: 'Edit solve 13.50' }).scrollIntoViewIfNeeded()
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+})
+
 test('sessions, language and backup files work across reloads', async ({ page }) => {
   await openPractice(page)
   await page.getByRole('button', { name: 'Scramble preview' }).click()
@@ -98,7 +147,9 @@ test('sessions, language and backup files work across reloads', async ({ page })
   await expect(language).toBeFocused()
   await expect(language).toHaveAttribute('aria-expanded', 'false')
   await page.keyboard.press('Space')
+  await expect(page.getByRole('option', { name: 'English' })).toBeFocused()
   await page.keyboard.press('Home')
+  await expect(page.getByRole('option', { name: '简体中文' })).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(page.getByRole('heading', { name: '设置' })).toBeVisible()
   const download = page.waitForEvent('download')

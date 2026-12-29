@@ -1,0 +1,21 @@
+.practice { min-inline-size: 0; }
+.timerArea { position: relative; container-type: inline-size; }
+.sidebar { display: none; }
+
+@media (width > 800px) {
+  .workspace {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(245px, 22vw, 380px);
+    gap: clamp(24px, 3vw, 56px);
+  }
+  .practice { display: flex; flex-direction: column; }
+  .timerArea { flex: 1; display: grid; }
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    border-inline-start: 1px solid var(--border);
+    padding-inline-start: clamp(20px, 2.5vw, 36px);
+  }
+}

@@ -27,7 +27,7 @@ export function App() {
   const [solves, setSolves] = useState<Solve[]>([])
   const [storage, setStorage] = useState<'pending' | 'ready' | 'error'>('pending')
   const [page, setPage] = useState<'practice' | 'history'>('practice')
-  const [modal, setModal] = useState<'settings' | 'session' | Solve | null>(null)
+  const [modal, setModal] = useState<'settings' | 'session' | 'preview' | Solve | null>(null)
   const [scramble, setScramble] = useState('')
   const [scrambleState, setScrambleState] = useState<'pending' | 'ready' | 'error'>('pending')
   const [active, setActive] = useState(false)
@@ -150,7 +150,7 @@ export function App() {
       <div className={styles.topInner}>
         <button type="button" className={styles.brand} onClick={() => setPage('practice')} disabled={selectionLocked} aria-label="CubePace">
           <span className={styles.mark}><Box size={23} strokeWidth={1.9} /></span>
-          <span>Cube<span className={styles.brandAccent}>Pace</span></span>
+          <span>CubePace</span>
         </button>
         <nav className={styles.nav} aria-label={t.practice}>
           <button type="button" aria-current={page === 'practice' ? 'page' : undefined} disabled={selectionLocked && page !== 'practice'} onClick={() => setPage('practice')}>
@@ -167,7 +167,7 @@ export function App() {
     <main className={styles.main}>
       <div className={styles.heading}>
         <div>
-          <h1>{page === 'practice' ? t.practice : t.history}</h1>
+          <h1 className={page === 'practice' ? styles.visuallyHidden : undefined}>{page === 'practice' ? t.practice : t.history}</h1>
           <div className={styles.local}><span />{t.local}</div>
         </div>
         <div className={styles.sessions}>
@@ -182,19 +182,18 @@ export function App() {
         </div>
       </div>
       {storage === 'error' && <p className={styles.error} role="alert">{t.loadError}</p>}
-      <div className={page === 'practice' ? styles.workspace : styles.history}>
+      <>
         {page === 'practice' && <div className={styles.practice}>
           <section className={styles.scramble} aria-label={t.scramble}>
-            <div className={styles.scrambleBody}>
-              <div className={styles.scrambleHead}>
-                <h2>{t.scramble}</h2>
-                <span className={styles.event}>3×3</span>
-              </div>
-              <p data-testid="scramble" className={styles.moves} aria-busy={scrambleState === 'pending'}>
-                {scrambleState === 'error' ? t.scrambleError : scramble || t.generating}
-              </p>
+            <div className={styles.scrambleHead}>
+              <h2>{t.scramble}</h2>
+              <span className={styles.event}>3×3</span>
             </div>
+            <p data-testid="scramble" className={styles.moves} aria-busy={scrambleState === 'pending'}>
+              {scrambleState === 'error' ? t.scrambleError : scramble || t.generating}
+            </p>
             <div className={styles.scrambleAction}>
+              <button className={styles.icon} aria-label={t.preview} title={t.preview} disabled={selectionLocked || scrambleState !== 'ready'} onClick={() => setModal('preview')}><Box size={18} /></button>
               <button className={styles.icon} aria-label={t.copy} title={t.copy} disabled={!scramble} onClick={() => {
                 void navigator.clipboard.writeText(scramble).then(() => setNotice({ message: t.copied })).catch(() => setNotice({ message: t.copyError }))
               }}><Copy size={17} /></button>
@@ -217,17 +216,17 @@ export function App() {
             <div><span>ao12</span><strong title={t.ao12}>{showValue(average(currentSolves, 12))}</strong></div>
           </section>
         </div>}
-        <aside className={styles.side} aria-label={sessionName}>
-          {page === 'practice' && <section className={styles.preview} aria-label={t.preview}>
-            <h2><Box size={19} /> {t.preview}</h2>
-            <div className={styles.cube}>{scramble && <Suspense fallback={null}><Preview scramble={scramble} /></Suspense>}</div>
-          </section>}
+        <section className={styles.solves} aria-label={sessionName}>
           <SolveList solves={currentSolves} t={t} language={language} all={page === 'history'} showAll={() => { if (!selectionLocked) setPage('history') }}
             edit={(solve) => { if (!selectionLocked) setModal(solve) }} />
-        </aside>
-      </div>
+        </section>
+      </>
     </main>
     <input ref={input} type="file" accept=".json,application/json" hidden onChange={(event) => void readBackup(event)} />
+    {modal === 'preview' && <Dialog title={t.preview} closeLabel={t.close} close={() => setModal(null)}>
+      <div className={styles.cube}><Suspense fallback={null}><Preview scramble={scramble} /></Suspense></div>
+      <p className={styles.detailScramble}>{scramble}</p>
+    </Dialog>}
     {modal === 'settings' && <Dialog title={t.settings} closeLabel={t.close} close={() => setModal(null)}>
       <label className={styles.setting}><span><Globe2 size={18} /> {t.language}</span>
         <select value={language} onChange={(event) => setLanguage(event.target.value as Language)}>

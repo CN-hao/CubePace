@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
-import { Keyboard, Timer as TimerIcon } from 'lucide-react'
+import { Keyboard } from 'lucide-react'
 import type { Messages } from '../../app/strings'
 import { formatResult, formatTime, HOLD_MS, inspectionPenalty, release, type Clock, type Penalty } from './clock'
 import styles from './Timer.module.css'
@@ -126,9 +126,8 @@ export function Timer({ enabled, inspection, t, onSolve, onActivity, last }: Pro
     onPointerCancel={(event) => cancel(event.pointerId)}
     onLostPointerCapture={(event) => cancel(event.pointerId)}
   >
-    <span className={styles.corner}><TimerIcon size={17} /> 3×3</span>
     <span className={styles.center}>
-      <span className={styles.digits} data-testid="clock">{digits}</span>
+      <span className={styles.digits} data-testid="clock" data-wide={digits.length > 5 ? true : undefined}>{digits}</span>
       <span className={styles.status} role="status">{status}</span>
     </span>
     <span className={styles.hint}>

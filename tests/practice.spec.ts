@@ -11,7 +11,6 @@ async function openPractice(page: Page) {
   await expect(page.getByTestId('scramble')).toHaveText(/^[ULFRBD]['2 ]/)
   await expect(page.getByRole('button', { name: 'Next scramble' })).toBeEnabled()
   await expect(page.getByRole('combobox', { name: 'Session' })).toBeEnabled()
-  await expect(page.locator('twisty-player svg').first()).toBeVisible()
 }
 
 test('keyboard flow saves, edits, deletes and restores a solve', async ({ page }, info) => {
@@ -36,6 +35,11 @@ test('keyboard flow saves, edits, deletes and restores a solve', async ({ page }
 
 test('sessions, language and backup files work across reloads', async ({ page }) => {
   await openPractice(page)
+  await page.getByRole('button', { name: 'Scramble preview' }).click()
+  await expect(page.getByRole('dialog', { name: 'Scramble preview' })).toBeVisible()
+  await expect(page.locator('twisty-player svg').first()).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
   await page.getByRole('button', { name: 'New session' }).click()
   await page.getByLabel('Session name').fill('Warmup')
   await page.getByRole('button', { name: 'Create session' }).click()

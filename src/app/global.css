@@ -2,26 +2,27 @@
 @import '@fontsource-variable/bricolage-grotesque/wght.css';
 
 :root {
+  color-scheme: dark;
   font-family: 'Inter Variable', 'Microsoft YaHei UI', system-ui, sans-serif;
-  color: #211b32;
-  background: #f6f4fa;
+  color: #f2f3ee;
+  background: #0b0c0d;
   font-synthesis: none;
-  --ink: #211b32;
-  --muted: #625974;
-  --primary: #6137b7;
-  --border: #e9e3f0;
-  --surface: #fff;
+  --ink: #f2f3ee;
+  --muted: #a0a29a;
+  --accent: #d8ff53;
+  --border: #30322d;
+  --surface: #141513;
   --display: 'Bricolage Grotesque Variable', 'Inter Variable', 'Microsoft YaHei UI', system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
 body { margin: 0; min-width: 300px; }
 button, input, select { font: inherit; }
 button { cursor: pointer; }
-button:disabled { cursor: default; opacity: .55; }
+button:disabled { cursor: default; opacity: .4; }
 button, select, input { -webkit-tap-highlight-color: transparent; }
-:focus-visible { outline: 3px solid #8955df; outline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 h1, h2, h3, p { margin: 0; }
-::selection { color: #2b164b; background: #e4d2ff; }
+::selection { color: #13160a; background: var(--accent); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
 }

@@ -94,6 +94,7 @@ test('practice scores resize and scroll independently of the page', async ({ pag
   const recent = page.getByRole('region', { name: 'Recent solves' })
   const list = recent.getByRole('list', { name: 'Recent solves' })
   await expect(list.getByRole('listitem')).toHaveCount(36)
+  await expect(list).toHaveCSS('scrollbar-width', 'none')
   const tallHeight = await list.evaluate((element) => element.clientHeight)
   await page.setViewportSize({ width: 1440, height: 650 })
   const shortHeight = await list.evaluate((element) => element.clientHeight)

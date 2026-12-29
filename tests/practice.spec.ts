@@ -13,9 +13,11 @@ async function openPractice(page: Page) {
   await expect(page.getByRole('combobox', { name: 'Session' })).toBeEnabled()
 }
 
-test('keyboard flow saves, edits, deletes and restores a solve', async ({ page }, info) => {
+test('keyboard flow saves, edits, deletes and restores a solve', async ({ page }) => {
   await openPractice(page)
-  await page.screenshot({ path: info.outputPath('desktop.png'), animations: 'disabled' })
+  const scramble = await page.getByTestId('scramble').boundingBox()
+  const scores = await page.getByRole('region', { name: 'Recent solves' }).boundingBox()
+  expect(scores && scramble && scores.x >= scramble.x + scramble.width).toBe(true)
   await page.keyboard.down('Space')
   await expect(page.locator('[data-timer]')).toHaveAttribute('data-tone', 'ready')
   await page.keyboard.up('Space')
@@ -70,7 +72,7 @@ test('sessions, language and backup files work across reloads', async ({ page })
 test.describe('touch practice', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
 
-  test('hold and release on a mobile viewport', async ({ page, context }, info) => {
+  test('hold and release on a mobile viewport', async ({ page, context }) => {
     await openPractice(page)
     await expect(page.getByText('Press and hold, then release to start', { exact: true })).toBeVisible()
     const timer = page.locator('[data-timer]')
@@ -78,13 +80,15 @@ test.describe('touch practice', () => {
     if (!box) throw new Error('Missing timer')
     const cdp = await context.newCDPSession(page)
     const point = { x: Math.round(box.x + box.width / 2), y: Math.round(box.y + box.height / 2) }
-    await page.screenshot({ path: info.outputPath('mobile.png'), fullPage: true, animations: 'disabled' })
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
     await expect(timer).toHaveAttribute('data-tone', 'ready')
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
     await expect(timer).toHaveAttribute('data-phase', 'running')
     await timer.tap()
+    await expect(page.getByRole('region', { name: 'Recent solves' })).toBeHidden()
+    await page.getByRole('navigation').getByRole('button', { name: 'Solves' }).tap()
     await expect(page.getByRole('button', { name: /^Edit solve/ })).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Time' })).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
   })
 })

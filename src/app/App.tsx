@@ -164,7 +164,7 @@ export function App() {
       </div>
     </header>
 
-    <main className={styles.main}>
+    <main className={page === 'practice' ? styles.main : styles.historyPage}>
       <div className={styles.heading}>
         <div>
           <h1 className={page === 'practice' ? styles.visuallyHidden : undefined}>{page === 'practice' ? t.practice : t.history}</h1>
@@ -182,7 +182,7 @@ export function App() {
         </div>
       </div>
       {storage === 'error' && <p className={styles.error} role="alert">{t.loadError}</p>}
-      <>
+      <div className={page === 'practice' ? styles.workspace : undefined}>
         {page === 'practice' && <div className={styles.practice}>
           <section className={styles.scramble} aria-label={t.scramble}>
             <div className={styles.scrambleHead}>
@@ -209,18 +209,18 @@ export function App() {
           {pendingSolve && !saving && <div className={styles.error} role="alert">
             {t.saveError} <button className={styles.secondary} onClick={() => void saveSolve(pendingSolve)}>{t.retry}</button>
           </div>}
+        </div>}
+        <aside className={styles.solves} aria-label={sessionName}>
           <section className={styles.stats} aria-label={t.result}>
             <div><span><Layers3 size={16} /> {t.total}</span><strong>{currentSolves.length}</strong></div>
             <div><span><Trophy size={16} /> {t.best}</span><strong>{showValue(best(currentSolves))}</strong></div>
             <div><span>ao5</span><strong title={t.ao5}>{showValue(average(currentSolves, 5))}</strong></div>
             <div><span>ao12</span><strong title={t.ao12}>{showValue(average(currentSolves, 12))}</strong></div>
           </section>
-        </div>}
-        <section className={styles.solves} aria-label={sessionName}>
           <SolveList solves={currentSolves} t={t} language={language} all={page === 'history'} showAll={() => { if (!selectionLocked) setPage('history') }}
             edit={(solve) => { if (!selectionLocked) setModal(solve) }} />
-        </section>
-      </>
+        </aside>
+      </div>
     </main>
     <input ref={input} type="file" accept=".json,application/json" hidden onChange={(event) => void readBackup(event)} />
     {modal === 'preview' && <Dialog title={t.preview} closeLabel={t.close} close={() => setModal(null)}>

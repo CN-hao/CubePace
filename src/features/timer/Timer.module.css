@@ -21,9 +21,13 @@
 .timer[data-tone=holding] .digits, .timer[data-tone=holding] .status { color: #ffb56d; }
 .timer[data-tone=ready] .digits, .timer[data-tone=ready] .status { color: var(--accent); }
 .hint { position: absolute; bottom: 18px; left: 10px; right: 10px; display: flex; justify-content: center; align-items: center; gap: 8px; color: var(--muted); font-size: .8rem; }
+.guide { position: absolute; inset: auto 8px 3px; display: flex; align-items: center; justify-content: center; gap: 2px; pointer-events: none; }
+.guide p { color: var(--muted); font-size: .81rem; line-height: 1.45; text-align: center; }
+.guide button { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border: 0; border-radius: 8px; color: var(--muted); background: transparent; pointer-events: auto; }
+.guide button:hover { color: var(--accent); }
 .touch { display: none; }
 @media (pointer: coarse) {
-  .desktop, .keyboard { display: none; }
+  .desktop { display: none; }
   .touch { display: inline; }
 }
 @media (max-width: 680px) {

@@ -15,6 +15,8 @@ async function openPractice(page: Page) {
 
 test('keyboard flow saves, edits, deletes and restores a solve', async ({ page }) => {
   await openPractice(page)
+  const guide = page.getByRole('button', { name: 'Dismiss timer guide' })
+  await expect(guide).toBeVisible()
   const scramble = await page.getByTestId('scramble').boundingBox()
   const scores = await page.getByRole('region', { name: 'Recent solves' }).boundingBox()
   expect(scores && scramble && scores.x >= scramble.x + scramble.width).toBe(true)
@@ -24,7 +26,10 @@ test('keyboard flow saves, edits, deletes and restores a solve', async ({ page }
   await expect(page.locator('[data-timer]')).toHaveAttribute('data-phase', 'running')
   await page.keyboard.press('Space')
   await expect(page.getByRole('button', { name: /^Edit solve/ })).toHaveCount(1)
+  await expect(guide).toHaveCount(0)
   await page.reload()
+  await expect(page.getByRole('button', { name: 'Next scramble' })).toBeEnabled()
+  await expect(guide).toHaveCount(0)
   await page.getByRole('button', { name: /^Edit solve/ }).click()
   await page.getByRole('button', { name: '+2', exact: true }).click()
   await expect(page.getByRole('button', { name: /Edit solve .*\+$/ })).toBeVisible()
@@ -33,6 +38,19 @@ test('keyboard flow saves, edits, deletes and restores a solve', async ({ page }
   await expect(page.getByText('No solves yet')).toBeVisible()
   await page.getByRole('button', { name: 'Undo' }).click()
   await expect(page.getByRole('button', { name: /Edit solve .*\+$/ })).toBeVisible()
+})
+
+test('dismisses the first-use guide across reloads', async ({ page }) => {
+  await openPractice(page)
+  const guide = page.getByRole('button', { name: 'Dismiss timer guide' })
+  await guide.click()
+  await page.keyboard.down('Space')
+  await expect(page.locator('[data-timer]')).toHaveAttribute('data-tone', 'ready')
+  await page.keyboard.press('Escape')
+  await page.keyboard.up('Space')
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Next scramble' })).toBeEnabled()
+  await expect(guide).toHaveCount(0)
 })
 
 test('sessions, language and backup files work across reloads', async ({ page }) => {
@@ -74,7 +92,7 @@ test.describe('touch practice', () => {
 
   test('hold and release on a mobile viewport', async ({ page, context }) => {
     await openPractice(page)
-    await expect(page.getByText('Press and hold, then release to start', { exact: true })).toBeVisible()
+    await expect(page.getByText('Hold the timer until ready, release to start, then tap to stop.', { exact: true })).toBeVisible()
     const timer = page.locator('[data-timer]')
     const box = await timer.boundingBox()
     if (!box) throw new Error('Missing timer')

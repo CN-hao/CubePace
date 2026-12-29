@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
-import { Keyboard } from 'lucide-react'
 import type { Messages } from '../../app/strings'
 import { formatResult, formatTime, HOLD_MS, inspectionPenalty, release, type Clock, type Penalty } from './clock'
 import styles from './Timer.module.css'
@@ -7,13 +6,14 @@ import styles from './Timer.module.css'
 interface Props {
   enabled: boolean
   inspection: boolean
+  showGuide: boolean
   t: Messages
   onActivity: (active: boolean) => void
   onSolve: (ms: number, penalty: Penalty) => void
   last?: { ms: number; penalty: Penalty }
 }
 
-export function Timer({ enabled, inspection, t, onSolve, onActivity, last }: Props) {
+export function Timer({ enabled, inspection, showGuide, t, onSolve, onActivity, last }: Props) {
   const clock = useRef<Clock>({ phase: 'idle' })
   const input = useRef<'keyboard' | number | null>(null)
   const [display, setDisplay] = useState(clock.current)
@@ -107,7 +107,6 @@ export function Timer({ enabled, inspection, t, onSolve, onActivity, last }: Pro
   const status = ready ? (inspection && !inspecting ? t.inspectReady : t.ready)
     : display.phase === 'holding' ? t.holding
       : display.phase === 'running' ? t.running : inspecting ? t.inspectionRunning : ''
-  const hint = display.phase === 'running' ? t.stop : inspecting ? t.inspectionHint : t.hold
 
   function pointerDown(event: PointerEvent<HTMLButtonElement>) {
     if (!event.isPrimary || event.button !== 0) return
@@ -120,7 +119,8 @@ export function Timer({ enabled, inspection, t, onSolve, onActivity, last }: Pro
   return <button
     type="button" data-timer data-phase={display.phase} data-tone={ready ? 'ready' : display.phase === 'holding' ? 'holding' : 'normal'}
     className={styles.timer}
-    aria-label={t.touch}
+    aria-label={t.timer}
+    aria-describedby={showGuide ? 'timer-guide' : undefined}
     onPointerDown={pointerDown}
     onPointerUp={(event) => end(event.pointerId)}
     onPointerCancel={(event) => cancel(event.pointerId)}
@@ -130,10 +130,6 @@ export function Timer({ enabled, inspection, t, onSolve, onActivity, last }: Pro
       <span className={styles.digits} data-testid="clock" data-wide={digits.length > 5 ? true : undefined}>{digits}</span>
       <span className={styles.status} role="status">{status}</span>
     </span>
-    <span className={styles.hint}>
-      <Keyboard size={17} className={styles.keyboard} />
-      <span className={styles.desktop}>{hint}</span>
-      <span className={styles.touch}>{display.phase === 'idle' ? t.touch : hint}</span>
-    </span>
+    {display.phase === 'inspection' && <span className={styles.hint}>{t.inspectionHint}</span>}
   </button>
 }

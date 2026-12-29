@@ -3,6 +3,7 @@ import { Box, Check, ChevronDown, Copy, Download, FolderPlus, Globe2, History, L
 import { liveQuery } from 'dexie'
 import { RecordCelebration } from '../features/timer/RecordCelebration'
 import { Timer } from '../features/timer/Timer'
+import { TimerGuide } from '../features/timer/TimerGuide'
 import { formatResult, formatTime, type Penalty } from '../features/timer/clock'
 import { average, best, type PersonalRecord, type Solve } from '../features/solves/stats'
 import { db, exportTraining, importTraining, INITIAL_SESSION, readTraining, savePracticeSolve, type Session } from '../features/solves/storage'
@@ -31,6 +32,7 @@ export function App() {
   const [modal, setModal] = useState<'settings' | 'session' | 'preview' | Solve | null>(null)
   const [scramble, setScramble] = useState('')
   const [scrambleState, setScrambleState] = useState<'pending' | 'ready' | 'error'>('pending')
+  const [guideSeen, setGuideSeen] = useState(() => preference('timerGuideSeen') === 'true')
   const [active, setActive] = useState(false)
   const [pendingSolve, setPendingSolve] = useState<Solve | null>(null)
   const [celebration, setCelebration] = useState<{ id: string; records: PersonalRecord[] } | null>(null)
@@ -85,6 +87,14 @@ export function App() {
   const sessionName = session?.name || t.defaultSession
   const showValue = (value: number | null) => value === null ? '—' : Number.isFinite(value) ? formatTime(value) : 'DNF'
   const selectionLocked = active || saving || Boolean(pendingSolve)
+  const timerEnabled = scrambleState === 'ready' && storage === 'ready' && !pendingSolve
+  const hasSolves = solves.length > 0
+  const showGuide = timerEnabled && !selectionLocked && !guideSeen && !hasSolves
+
+  useEffect(() => {
+    if (hasSolves && !guideSeen) setGuideSeen(true)
+    if (hasSolves || guideSeen) setPreference('timerGuideSeen', 'true')
+  }, [guideSeen, hasSolves])
 
   function selectSession(id: string) {
     setCelebration(null)
@@ -208,7 +218,7 @@ export function App() {
             </div>
           </section>
           <div className={styles.timerArea}>
-            <Timer key={session?.id} enabled={scrambleState === 'ready' && storage === 'ready' && !pendingSolve}
+            <Timer key={session?.id} enabled={timerEnabled} showGuide={showGuide}
               t={t} inspection={inspection} last={pendingSolve ?? latest} onActivity={(isActive) => {
                 setActive(isActive)
                 if (isActive) setCelebration(null)
@@ -217,6 +227,7 @@ export function App() {
                 void saveSolve({ id: crypto.randomUUID(), sessionId: session.id, ms, penalty, scramble, createdAt: Date.now() })
               }}
             />
+            {showGuide && <TimerGuide t={t} onDismiss={() => setGuideSeen(true)} />}
             {celebration && <RecordCelebration key={celebration.id} records={celebration.records} t={t} />}
           </div>
           {pendingSolve && !saving && <div className={styles.error} role="alert">

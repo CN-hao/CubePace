@@ -3,7 +3,7 @@
 .sidebar { display: none; }
 
 @media (width > 800px) {
-  .workspace {
+  .columns {
     flex: 1;
     display: grid;
     grid-template-columns: minmax(0, 1fr) clamp(245px, 22vw, 380px);

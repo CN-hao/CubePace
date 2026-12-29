@@ -14,9 +14,12 @@
   min-block-size: clamp(59px, 8vw, 70px);
 }
 .headerInner, .main { inline-size: var(--page-width); margin-inline: auto; }
-.main { padding-block: clamp(13px, 2vw, 26px) clamp(25px, 4vw, 44px); }
-.workspace { display: flex; flex-direction: column; flex: 1; }
-.document { max-inline-size: 960px; }
+.main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding-block: clamp(13px, 2vw, 26px) clamp(25px, 4vw, 44px);
+}
 
 @media (max-width: 420px) {
   .headerInner { grid-template-columns: auto 1fr auto; gap: 12px; }

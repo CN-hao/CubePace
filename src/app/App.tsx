@@ -179,7 +179,7 @@ export function App() {
   </>
 
   return <>
-    <AppLayout mode={page === 'practice' ? 'workspace' : 'document'} header={<>
+    <AppLayout header={<>
         <Button type="button" className={styles.brand} onClick={() => setPage('practice')} disabled={selectionLocked} aria-label="CubePace">
           <span className={styles.mark}><Box size={23} strokeWidth={1.9} /></span>
           <span>CubePace</span>
@@ -204,7 +204,7 @@ export function App() {
         </div>
       </div>
       {storage === 'error' && <p className={styles.error} role="alert">{t.loadError}</p>}
-      {page === 'practice' ? <div className={practiceStyles.workspace}>
+      {page === 'practice' ? <div className={practiceStyles.columns}>
         <div className={practiceStyles.practice}>
           <ScramblePanel scramble={scramble} state={scrambleState} t={t} actions={<>
               <Button className={styles.icon} aria-label={t.copy} title={t.copy} disabled={!scramble} onClick={() => {

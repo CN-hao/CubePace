@@ -19,7 +19,7 @@ npm run test:e2e
 
 ## 代码结构
 
-- `src/app/` 放页面布局、弹窗和界面文案。
+- `src/app/` 放应用入口、弹窗和界面文案。各页面共用 `layout/AppLayout` 的页头、宽度和留白。页面内的双栏等排列由各页面负责，列表滚动等控件行为由功能组件负责。
 - `src/features/timer/` 放输入处理、计时状态和观察规则。
 - `src/features/solves/` 放成绩列表、统计和本地数据。备份带格式及版本标识，按 ID 去重。
 - `src/features/scramble/` 放打乱预览。打乱和可视化使用 cubing.js。

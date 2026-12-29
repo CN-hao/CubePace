@@ -40,18 +40,21 @@ test('keyboard flow saves, edits, deletes and restores a solve', async ({ page }
   await expect(page.getByRole('button', { name: /Edit solve .*\+$/ })).toBeVisible()
 })
 
-test('desktop practice fills the window with scores beside the timer', async ({ page }) => {
+test('desktop pages share the same frame and practice keeps scores beside the timer', async ({ page }) => {
   await openPractice(page)
   const timer = page.locator('[data-timer]')
   const scores = page.getByRole('region', { name: 'Recent solves' })
   const preview = page.getByRole('img', { name: 'Scramble preview' })
+  const frame = page.getByRole('main')
+  const nav = page.getByRole('navigation')
 
   for (const viewport of [{ width: 801, height: 600 }, { width: 1920, height: 1080 }, { width: 2560, height: 1440 }]) {
     await page.setViewportSize(viewport)
     const timerBox = await timer.boundingBox()
     const scoresBox = await scores.boundingBox()
     const previewBox = await preview.boundingBox()
-    if (!timerBox || !scoresBox || !previewBox) throw new Error('Missing desktop practice layout')
+    const practiceFrame = await frame.boundingBox()
+    if (!timerBox || !scoresBox || !previewBox || !practiceFrame) throw new Error('Missing desktop practice layout')
 
     expect(timerBox.x).toBeLessThan(viewport.width * .05)
     expect(scoresBox.x).toBeGreaterThan(timerBox.x + timerBox.width)
@@ -64,6 +67,14 @@ test('desktop practice fills the window with scores beside the timer', async ({ 
       width: document.documentElement.scrollWidth,
       height: document.documentElement.scrollHeight,
     }))).toEqual(viewport)
+    await nav.getByRole('button', { name: 'Solves' }).click()
+    await expect(page.getByRole('heading', { name: 'Solves', level: 1 })).toBeVisible()
+    expect(await frame.boundingBox()).toEqual(practiceFrame)
+    expect(await page.getByRole('region', { name: 'Solves' }).boundingBox()).toMatchObject({
+      x: practiceFrame.x,
+      width: practiceFrame.width,
+    })
+    await nav.getByRole('button', { name: 'Practice' }).click()
   }
 })
 

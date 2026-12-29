@@ -1,8 +1,9 @@
 import { Button } from '@base-ui/react/button'
-import { lazy, Suspense, useEffect, useRef, useState, type ChangeEvent } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { Box, Check, Copy, Download, FolderPlus, Globe2, History, Layers3, RefreshCw, Settings2, Timer as TimerIcon, Upload, X } from 'lucide-react'
 import { liveQuery } from 'dexie'
 import { SelectField } from '../components/SelectField'
+import { ScramblePanel } from '../features/scramble/ScramblePanel'
 import { RecordCelebration } from '../features/timer/RecordCelebration'
 import { Timer } from '../features/timer/Timer'
 import { TimerGuide } from '../features/timer/TimerGuide'
@@ -17,7 +18,6 @@ import { AppLayout } from './layout/AppLayout'
 import practiceStyles from './layout/PracticeLayout.module.css'
 import styles from './App.module.css'
 
-const Preview = lazy(() => import('../features/scramble/ScramblePreview'))
 const defaultLanguage = (): Language => navigator.language.toLowerCase().startsWith('zh') ? 'zh' : 'en'
 const preference = (key: string) => localStorage.getItem('cubepace.' + key)
 const setPreference = (key: string, value: string) => localStorage.setItem('cubepace.' + key, value)
@@ -35,7 +35,7 @@ export function App() {
   const [solves, setSolves] = useState<Solve[]>([])
   const [storage, setStorage] = useState<'pending' | 'ready' | 'error'>('pending')
   const [page, setPage] = useState<'practice' | 'history'>('practice')
-  const [modal, setModal] = useState<'settings' | 'session' | 'preview' | Solve | null>(null)
+  const [modal, setModal] = useState<'settings' | 'session' | Solve | null>(null)
   const [scramble, setScramble] = useState('')
   const [scrambleState, setScrambleState] = useState<'pending' | 'ready' | 'error'>('pending')
   const [guideSeen, setGuideSeen] = useState(() => preference('timerGuideSeen') === 'true')
@@ -206,22 +206,12 @@ export function App() {
       {storage === 'error' && <p className={styles.error} role="alert">{t.loadError}</p>}
       {page === 'practice' ? <div className={practiceStyles.workspace}>
         <div className={practiceStyles.practice}>
-          <section className={styles.scramble} aria-label={t.scramble}>
-            <div className={styles.scrambleHead}>
-              <h2>{t.scramble}</h2>
-              <span className={styles.event}>3×3</span>
-            </div>
-            <p data-testid="scramble" className={styles.moves} aria-busy={scrambleState === 'pending'}>
-              {scrambleState === 'error' ? t.scrambleError : scramble || t.generating}
-            </p>
-            <div className={styles.scrambleAction}>
-              <Button className={styles.icon} aria-label={t.preview} title={t.preview} disabled={selectionLocked || scrambleState !== 'ready'} onClick={() => setModal('preview')}><Box size={18} /></Button>
+          <ScramblePanel scramble={scramble} state={scrambleState} t={t} actions={<>
               <Button className={styles.icon} aria-label={t.copy} title={t.copy} disabled={!scramble} onClick={() => {
                 void navigator.clipboard.writeText(scramble).then(() => setNotice({ message: t.copied })).catch(() => setNotice({ message: t.copyError }))
               }}><Copy size={17} /></Button>
               <Button className={styles.icon} aria-label={t.next} title={t.next} disabled={selectionLocked || scrambleState === 'pending'} onClick={() => void nextScramble()}><RefreshCw size={18} /></Button>
-            </div>
-          </section>
+          </>} />
           <div className={practiceStyles.timerArea}>
             <Timer key={session?.id} enabled={timerEnabled} showGuide={showGuide}
               t={t} inspection={inspection} last={pendingSolve ?? latest} onActivity={(isActive) => {
@@ -243,10 +233,6 @@ export function App() {
       </div> : scores}
     </AppLayout>
     <input ref={input} type="file" accept=".json,application/json" hidden onChange={(event) => void readBackup(event)} />
-    {modal === 'preview' && <Dialog title={t.preview} closeLabel={t.close} close={() => setModal(null)}>
-      <div className={styles.cube}><Suspense fallback={null}><Preview scramble={scramble} /></Suspense></div>
-      <p className={styles.detailScramble}>{scramble}</p>
-    </Dialog>}
     {modal === 'settings' && <Dialog title={t.settings} closeLabel={t.close} close={() => setModal(null)}>
       <div className={styles.setting}><span><Globe2 size={18} /> {t.language}</span>
         <SelectField label={t.language} value={language} items={languages} onChange={setLanguage} />

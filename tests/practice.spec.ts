@@ -125,14 +125,22 @@ test('practice scores resize and scroll independently of the page', async ({ pag
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
 })
 
+test('shows and updates the inline scramble preview', async ({ page }) => {
+  await openPractice(page)
+  const preview = page.getByRole('img', { name: 'Scramble preview' })
+  const svg = preview.locator('twisty-player svg').first()
+  await expect(svg).toBeVisible()
+  const previousDrawing = await svg.innerHTML()
+  const scramble = page.getByTestId('scramble')
+  const previousMoves = await scramble.innerText()
+  await page.getByRole('button', { name: 'Next scramble' }).click()
+  await expect(scramble).not.toHaveText(previousMoves)
+  await expect.poll(() => svg.innerHTML()).not.toBe(previousDrawing)
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+})
+
 test('sessions, language and backup files work across reloads', async ({ page }) => {
   await openPractice(page)
-  await page.getByRole('button', { name: 'Scramble preview' }).click()
-  await expect(page.getByRole('dialog', { name: 'Scramble preview' })).toBeVisible()
-  await expect(page.locator('twisty-player svg').first()).toBeVisible()
-  await page.keyboard.press('Escape')
-  await expect(page.getByRole('dialog')).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'Scramble preview' })).toBeFocused()
   await page.getByRole('button', { name: 'New session' }).click()
   const sessionName = page.getByLabel('Session name')
   await expect(sessionName).toBeFocused()
@@ -180,6 +188,7 @@ test.describe('touch practice', () => {
 
   test('hold and release on a mobile viewport', async ({ page, context }) => {
     await openPractice(page)
+    await expect(page.getByRole('img', { name: 'Scramble preview' }).locator('svg').first()).toBeVisible()
     const session = page.getByRole('combobox', { name: 'Session' })
     await session.tap()
     await page.getByRole('option', { name: 'Daily practice' }).tap()

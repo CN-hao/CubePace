@@ -16,14 +16,6 @@
 .sessions { margin-inline-start: auto; display: flex; align-items: center; gap: 3px; min-width: 0; }
 .sessions .sessionSelect { min-width: 130px; max-width: min(240px, 49vw); border-color: transparent; background: transparent; }
 .sessions .sessionSelect:hover:not(:disabled), .sessions .sessionSelect[data-popup-open] { background: var(--control-hover); }
-.scramble { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: start; padding: 13px 0 15px; border-top: 1px solid var(--border); }
-.scrambleHead { display: flex; align-items: center; gap: 8px; align-self: center; }
-.scramble h2 { color: var(--muted); font-size: .78rem; font-weight: 630; }
-.event { color: var(--accent); font-size: .75rem; font-weight: 720; font-variant-numeric: tabular-nums; }
-.event::before { content: '·'; color: var(--muted); margin-right: 8px; }
-.moves { grid-column: 1 / -1; grid-row: 2; min-height: 1.5em; margin-top: 15px; color: var(--ink); text-align: center; font: 660 clamp(1rem, 2vw, 1.47rem)/1.6 'Inter Variable', 'Microsoft YaHei UI', sans-serif; word-spacing: .17em; overflow-wrap: break-word; }
-.scrambleAction { grid-column: 2; grid-row: 1; display: flex; gap: 5px; }
-.cube { height: 218px; pointer-events: none; margin-block: 3px 14px; }
 .backdrop { position: fixed; inset: 0; z-index: 3; background: #000a; }
 .dialog { position: fixed; inset: 50% auto auto 50%; z-index: 4; transform: translate(-50%, -50%); width: min(480px, calc(100% - 32px)); max-height: calc(100dvh - 40px); overflow: auto; padding: 22px; border: 1px solid #3c4035; border-radius: 15px; box-shadow: 0 15px 70px #000a; color: var(--ink); background: var(--surface); }
 .dialogHeader { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 13px; }
@@ -54,8 +46,6 @@
 @media (max-width: 680px) {
   .heading { margin-bottom: 10px; }
   .nav { gap: 15px; }
-  .scramble { padding-block: 8px 10px; }
-  .moves { margin-top: 12px; }
 }
 @media (max-width: 420px) {
   .brand { font-size: 1.11rem; gap: 6px; }

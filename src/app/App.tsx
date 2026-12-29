@@ -1,0 +1,279 @@
+import { lazy, Suspense, useEffect, useRef, useState, type ChangeEvent } from 'react'
+import { Box, Check, ChevronDown, Copy, Download, FolderPlus, Globe2, History, Layers3, RefreshCw, Settings2, Timer as TimerIcon, Trophy, Upload, X } from 'lucide-react'
+import { liveQuery } from 'dexie'
+import { Timer } from '../features/timer/Timer'
+import { formatResult, formatTime, type Penalty } from '../features/timer/clock'
+import { average, best, type Solve } from '../features/solves/stats'
+import { db, exportTraining, importTraining, INITIAL_SESSION, readTraining, type Session } from '../features/solves/storage'
+import { SolveList } from '../features/solves/SolveList'
+import { copy, type Language } from './strings'
+import { Dialog } from './Dialog'
+import styles from './App.module.css'
+
+const Preview = lazy(() => import('../features/scramble/ScramblePreview'))
+const defaultLanguage = (): Language => navigator.language.toLowerCase().startsWith('zh') ? 'zh' : 'en'
+const preference = (key: string) => localStorage.getItem('cubepace.' + key)
+const setPreference = (key: string, value: string) => localStorage.setItem('cubepace.' + key, value)
+
+export function App() {
+  const [language, setLanguage] = useState<Language>(() => {
+    const saved = preference('language')
+    return saved === 'zh' || saved === 'en' ? saved : defaultLanguage()
+  })
+  const t = copy[language]
+  const [inspection, setInspection] = useState(() => preference('inspection') === 'true')
+  const [sessionId, setSessionId] = useState(() => preference('session') ?? INITIAL_SESSION)
+  const [sessions, setSessions] = useState<Session[]>([])
+  const [solves, setSolves] = useState<Solve[]>([])
+  const [storage, setStorage] = useState<'pending' | 'ready' | 'error'>('pending')
+  const [page, setPage] = useState<'practice' | 'history'>('practice')
+  const [modal, setModal] = useState<'settings' | 'session' | Solve | null>(null)
+  const [scramble, setScramble] = useState('')
+  const [scrambleState, setScrambleState] = useState<'pending' | 'ready' | 'error'>('pending')
+  const [active, setActive] = useState(false)
+  const [pendingSolve, setPendingSolve] = useState<Solve | null>(null)
+  const [saving, setSaving] = useState(false)
+  const [notice, setNotice] = useState<{ message: string; undo?: () => void } | null>(null)
+  const input = useRef<HTMLInputElement>(null)
+  const modalBusy = useRef(false)
+
+  useEffect(() => {
+    document.documentElement.lang = language === 'zh' ? 'zh-CN' : 'en'
+    document.title = language === 'zh' ? '魔方节拍 · CubePace' : 'CubePace · Speedcubing timer'
+    setPreference('language', language)
+  }, [language])
+  useEffect(() => {
+    const subscription = liveQuery(readTraining).subscribe({
+      next(training) {
+        setSessions(training.sessions)
+        setSolves(training.solves)
+        setStorage('ready')
+      },
+      error: () => setStorage('error'),
+    })
+    void nextScramble()
+    return () => subscription.unsubscribe()
+  }, [])
+  useEffect(() => {
+    if (!notice || notice.undo) return
+    const timeout = window.setTimeout(() => setNotice(null), 4000)
+    return () => window.clearTimeout(timeout)
+  }, [notice])
+
+  async function nextScramble() {
+    setScrambleState('pending')
+    try {
+      const { randomScrambleForEvent } = await import('cubing/scramble')
+      setScramble((await randomScrambleForEvent('333')).toString())
+      setScrambleState('ready')
+    } catch {
+      setScrambleState('error')
+    }
+  }
+
+  const session = sessions.find((item) => item.id === sessionId) ?? sessions[0]
+  const currentSolves = solves.filter((solve) => solve.sessionId === session?.id)
+  const latest = currentSolves[0]
+  const sessionName = session?.name || t.defaultSession
+  const showValue = (value: number | null) => value === null ? '—' : Number.isFinite(value) ? formatTime(value) : 'DNF'
+  const selectionLocked = active || saving || Boolean(pendingSolve)
+
+  function selectSession(id: string) {
+    setSessionId(id)
+    setPreference('session', id)
+  }
+
+  async function saveSolve(solve: Solve) {
+    setSaving(true)
+    setPendingSolve(solve)
+    try {
+      await db.solves.put(solve)
+      setSolves((items) => [solve, ...items.filter((item) => item.id !== solve.id)].sort((a, b) => b.createdAt - a.createdAt))
+      setPendingSolve(null)
+      void nextScramble()
+    } catch {
+      setNotice({ message: t.saveError })
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function readBackup(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.currentTarget.files?.[0]
+    event.currentTarget.value = ''
+    if (!file) return
+    try {
+      await importTraining(await file.text())
+      setModal(null)
+      setNotice({ message: t.imported })
+    } catch {
+      setNotice({ message: t.error })
+    }
+  }
+
+  async function downloadBackup() {
+    try {
+      const file = new Blob([await exportTraining()], { type: 'application/json' })
+      const url = URL.createObjectURL(file)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = 'cubepace-' + new Date().toISOString().slice(0, 10) + '.json'
+      link.click()
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+      setNotice({ message: t.exported })
+    } catch {
+      setNotice({ message: t.error })
+    }
+  }
+
+  async function editSolve(action: () => Promise<unknown>, deleted?: Solve) {
+    if (modalBusy.current) return
+    modalBusy.current = true
+    try {
+      await action()
+      setModal(null)
+      if (deleted) setNotice({
+        message: t.deleted,
+        undo: () => {
+          void db.solves.put(deleted).then(() => setNotice(null)).catch(() => setNotice({ message: t.error }))
+        },
+      })
+    } catch {
+      setNotice({ message: t.error })
+    } finally {
+      modalBusy.current = false
+    }
+  }
+
+  return <div className={styles.shell}>
+    <header className={styles.top}>
+      <div className={styles.topInner}>
+        <button type="button" className={styles.brand} onClick={() => setPage('practice')} disabled={selectionLocked} aria-label="CubePace">
+          <span className={styles.mark}><Box size={23} strokeWidth={1.9} /></span>
+          <span>Cube<span className={styles.brandAccent}>Pace</span></span>
+        </button>
+        <nav className={styles.nav} aria-label={t.practice}>
+          <button type="button" aria-current={page === 'practice' ? 'page' : undefined} disabled={selectionLocked && page !== 'practice'} onClick={() => setPage('practice')}>
+            <TimerIcon size={17} /> {t.practice}
+          </button>
+          <button type="button" aria-current={page === 'history' ? 'page' : undefined} disabled={selectionLocked} onClick={() => setPage('history')}>
+            <History size={17} /> {t.history}
+          </button>
+        </nav>
+        <button className={styles.icon} aria-label={t.settings} title={t.settings} disabled={selectionLocked} onClick={() => setModal('settings')}><Settings2 size={21} /></button>
+      </div>
+    </header>
+
+    <main className={styles.main}>
+      <div className={styles.heading}>
+        <div>
+          <h1>{page === 'practice' ? t.practice : t.history}</h1>
+          <div className={styles.local}><span />{t.local}</div>
+        </div>
+        <div className={styles.sessions}>
+          <div className={styles.select}>
+            <Layers3 size={18} aria-hidden="true" />
+            <select aria-label={t.session} value={session?.id ?? ''} disabled={selectionLocked || storage !== 'ready'} onChange={(event) => selectSession(event.target.value)}>
+              {sessions.map((item) => <option key={item.id} value={item.id}>{item.name || t.defaultSession}</option>)}
+            </select>
+            <ChevronDown size={15} aria-hidden="true" />
+          </div>
+          <button className={styles.icon} aria-label={t.newSession} title={t.newSession} disabled={selectionLocked || storage !== 'ready'} onClick={() => setModal('session')}><FolderPlus size={19} /></button>
+        </div>
+      </div>
+      {storage === 'error' && <p className={styles.error} role="alert">{t.loadError}</p>}
+      <div className={page === 'practice' ? styles.workspace : styles.history}>
+        {page === 'practice' && <div className={styles.practice}>
+          <section className={styles.scramble} aria-label={t.scramble}>
+            <div className={styles.scrambleBody}>
+              <div className={styles.scrambleHead}>
+                <h2>{t.scramble}</h2>
+                <span className={styles.event}>3×3</span>
+              </div>
+              <p data-testid="scramble" className={styles.moves} aria-busy={scrambleState === 'pending'}>
+                {scrambleState === 'error' ? t.scrambleError : scramble || t.generating}
+              </p>
+            </div>
+            <div className={styles.scrambleAction}>
+              <button className={styles.icon} aria-label={t.copy} title={t.copy} disabled={!scramble} onClick={() => {
+                void navigator.clipboard.writeText(scramble).then(() => setNotice({ message: t.copied })).catch(() => setNotice({ message: t.copyError }))
+              }}><Copy size={17} /></button>
+              <button className={styles.icon} aria-label={t.next} title={t.next} disabled={selectionLocked || scrambleState === 'pending'} onClick={() => void nextScramble()}><RefreshCw size={18} /></button>
+            </div>
+          </section>
+          <Timer key={session?.id} enabled={scrambleState === 'ready' && storage === 'ready' && !pendingSolve}
+            t={t} inspection={inspection} last={pendingSolve ?? latest} onActivity={setActive} onSolve={(ms, penalty) => {
+              if (!session) return
+              void saveSolve({ id: crypto.randomUUID(), sessionId: session.id, ms, penalty, scramble, createdAt: Date.now() })
+            }}
+          />
+          {pendingSolve && !saving && <div className={styles.error} role="alert">
+            {t.saveError} <button className={styles.secondary} onClick={() => void saveSolve(pendingSolve)}>{t.retry}</button>
+          </div>}
+          <section className={styles.stats} aria-label={t.result}>
+            <div><span><Layers3 size={16} /> {t.total}</span><strong>{currentSolves.length}</strong></div>
+            <div><span><Trophy size={16} /> {t.best}</span><strong>{showValue(best(currentSolves))}</strong></div>
+            <div><span>ao5</span><strong title={t.ao5}>{showValue(average(currentSolves, 5))}</strong></div>
+            <div><span>ao12</span><strong title={t.ao12}>{showValue(average(currentSolves, 12))}</strong></div>
+          </section>
+        </div>}
+        <aside className={styles.side} aria-label={sessionName}>
+          {page === 'practice' && <section className={styles.preview} aria-label={t.preview}>
+            <h2><Box size={19} /> {t.preview}</h2>
+            <div className={styles.cube}>{scramble && <Suspense fallback={null}><Preview scramble={scramble} /></Suspense>}</div>
+          </section>}
+          <SolveList solves={currentSolves} t={t} language={language} all={page === 'history'} showAll={() => { if (!selectionLocked) setPage('history') }}
+            edit={(solve) => { if (!selectionLocked) setModal(solve) }} />
+        </aside>
+      </div>
+    </main>
+    <input ref={input} type="file" accept=".json,application/json" hidden onChange={(event) => void readBackup(event)} />
+    {modal === 'settings' && <Dialog title={t.settings} closeLabel={t.close} close={() => setModal(null)}>
+      <label className={styles.setting}><span><Globe2 size={18} /> {t.language}</span>
+        <select value={language} onChange={(event) => setLanguage(event.target.value as Language)}>
+          <option value="zh">简体中文</option><option value="en">English</option>
+        </select>
+      </label>
+      <label className={styles.setting}>
+        <span>{t.inspection}<small>{t.inspectionDetail}</small></span>
+        <input type="checkbox" checked={inspection} onChange={(event) => {
+          setInspection(event.target.checked)
+          setPreference('inspection', String(event.target.checked))
+        }} />
+      </label>
+      <div className={styles.data}><h3>{t.data}</h3><p>{t.dataHint}</p>
+        <div className={styles.actions}>
+          <button className={styles.secondary} disabled={storage !== 'ready'} onClick={() => input.current?.click()}><Upload size={17} /> {t.import}</button>
+          <button className={styles.secondary} disabled={storage !== 'ready'} onClick={() => void downloadBackup()}><Download size={17} /> {t.export}</button>
+        </div>
+      </div>
+    </Dialog>}
+    {modal === 'session' && <Dialog title={t.newSession} closeLabel={t.close} close={() => setModal(null)}>
+      <form className={styles.form} onSubmit={(event) => {
+        event.preventDefault()
+        const name = String(new FormData(event.currentTarget).get('name') ?? '').trim()
+        if (!name || modalBusy.current) return
+        const item = { id: crypto.randomUUID(), name, createdAt: Date.now() }
+        void editSolve(async () => { await db.sessions.add(item); selectSession(item.id) })
+      }}>
+        <label>{t.sessionName}<input name="name" required maxLength={60} autoFocus /></label>
+        <button className={styles.primary}>{t.create}</button>
+      </form>
+    </Dialog>}
+    {modal && typeof modal === 'object' && <Dialog title={t.edit} closeLabel={t.close} close={() => setModal(null)}>
+      <strong className={styles.result}>{formatResult(modal.ms, modal.penalty)}</strong>
+      <p className={styles.detailScramble}>{modal.scramble}</p>
+      <div className={styles.actions}>
+        {(['none', '+2', 'DNF'] as const).map((penalty) => <button key={penalty} aria-pressed={penalty === modal.penalty}
+          className={styles.secondary} onClick={() => void editSolve(() => db.solves.update(modal.id, { penalty }))}>
+          {penalty === 'none' ? t.valid : penalty}
+        </button>)}
+        <button className={styles.danger} onClick={() => void editSolve(() => db.solves.delete(modal.id), modal)}>{t.delete}</button>
+      </div>
+    </Dialog>}
+    {notice && <div className={styles.toast} role="status"><Check size={17} /> {notice.message}
+      {notice.undo && <button onClick={notice.undo}>{t.undo}</button>}
+      <button aria-label={t.close} onClick={() => setNotice(null)}><X size={16} /></button>
+    </div>}
+  </div>
+}

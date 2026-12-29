@@ -14,7 +14,8 @@ export const db = new Dexie('CubePace') as Dexie & {
   solves: EntityTable<Solve, 'id'>
 }
 
-db.version(1).stores({ sessions: 'id, createdAt', solves: 'id, sessionId' }).populate(() =>
+db.version(1).stores({ sessions: 'id, createdAt', solves: 'id, sessionId' })
+db.on('populate', () =>
   db.sessions.add({ id: INITIAL_SESSION, name: '', createdAt: 0 }),
 )
 

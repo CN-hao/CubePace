@@ -1,0 +1,41 @@
+export const copy = {
+  zh: {
+    practice: '练习', history: '成绩', settings: '设置', local: '本机存储', session: '训练分组',
+    defaultSession: '日常练习', newSession: '新建分组', sessionName: '分组名称', create: '创建分组',
+    scramble: '打乱公式', generating: '正在生成打乱…', scrambleError: '打乱生成失败，请重试。',
+    next: '下一条打乱', copy: '复制打乱', copied: '已复制打乱', copyError: '无法复制，请选中文本后复制',
+    preview: '打乱预览', hold: '按住空格，松开开始', touch: '按住计时区，松开开始',
+    holding: '继续按住', ready: '松开开始', inspectReady: '松开开始观察', running: '计时中',
+    stop: '按空格或点按停止', inspectionRunning: '观察中', inspectionHint: '按住，松开后开始计时',
+    total: '复原次数', best: '最佳单次', ao5: '最近 5 次平均', ao12: '最近 12 次平均',
+    recent: '最近成绩', all: '查看全部', back: '返回练习', empty: '还没有成绩',
+    emptyHint: '完成第一次复原后，成绩会出现在这里。', result: '成绩', edit: '编辑成绩',
+    valid: '正常', delete: '删除成绩', undo: '撤销', deleted: '成绩已删除', close: '关闭',
+    language: '界面语言', inspection: '赛前观察', inspectionDetail: '开始前先进行 15 秒观察，自动记录超时罚分。',
+    data: '本地数据', import: '导入备份', export: '导出备份', imported: '备份已导入', exported: '备份已导出',
+    dataHint: '备份包括所有训练分组和成绩。导入会保留本机已有记录。', error: '操作失败，请重试。',
+    loadError: '无法打开本地数据库。请检查浏览器是否允许存储。',
+    saveError: '成绩未能保存。', retry: '重试', keyboard: '空格键', countUnit: '次复原',
+  },
+  en: {
+    practice: 'Practice', history: 'Solves', settings: 'Settings', local: 'Stored on device', session: 'Session',
+    defaultSession: 'Daily practice', newSession: 'New session', sessionName: 'Session name', create: 'Create session',
+    scramble: 'Scramble', generating: 'Generating scramble…', scrambleError: 'Could not generate a scramble. Try again.',
+    next: 'Next scramble', copy: 'Copy scramble', copied: 'Scramble copied', copyError: 'Select the scramble to copy it',
+    preview: 'Scramble preview', hold: 'Hold Space, then release to start', touch: 'Press and hold, then release to start',
+    holding: 'Keep holding', ready: 'Release to start', inspectReady: 'Release to inspect', running: 'Solving',
+    stop: 'Press Space or tap to stop', inspectionRunning: 'Inspection', inspectionHint: 'Hold, then release to start solving',
+    total: 'Solves', best: 'Best single', ao5: 'Last 5 average', ao12: 'Last 12 average',
+    recent: 'Recent solves', all: 'View all', back: 'Back to practice', empty: 'No solves yet',
+    emptyHint: 'Your first solve will appear here.', result: 'Time', edit: 'Edit solve',
+    valid: 'OK', delete: 'Delete solve', undo: 'Undo', deleted: 'Solve deleted', close: 'Close',
+    language: 'Language', inspection: 'Inspection', inspectionDetail: 'Start with a 15-second inspection and automatic penalties.',
+    data: 'Local data', import: 'Import backup', export: 'Export backup', imported: 'Backup imported', exported: 'Backup exported',
+    dataHint: 'Backups include all sessions and solves. Imports keep existing records.', error: 'Something went wrong. Try again.',
+    loadError: 'Could not open local storage. Check your browser settings.',
+    saveError: 'Your solve could not be saved.', retry: 'Retry', keyboard: 'Space', countUnit: 'solves',
+  },
+}
+
+export type Language = keyof typeof copy
+export type Messages = (typeof copy)[Language]

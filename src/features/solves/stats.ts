@@ -15,7 +15,7 @@ function value(solve: Solve) {
 }
 
 export function best(solves: Solve[]) {
-  const fastest = Math.min(...solves.map(value))
+  const fastest = solves.reduce((minimum, solve) => Math.min(minimum, value(solve)), Infinity)
   return Number.isFinite(fastest) ? fastest : null
 }
 

@@ -1,0 +1,47 @@
+.timer {
+  position: relative;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  min-height: clamp(252px, 39vh, 390px);
+  padding: 44px 10px 48px;
+  border-radius: 23px;
+  border: 1px solid #302444;
+  color: #fcf9ff;
+  background: radial-gradient(ellipse at 53% 75%, #382752 0%, #281e3d 39%, #1a1429 77%);
+  box-shadow: 0 9px 24px #26183b22;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.timer::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(circle, #d7bbf854 1px, transparent 1.3px) 0 0 / 16px 16px;
+  mask-image: linear-gradient(116deg, #0008, transparent 36%, transparent 68%, #0007);
+  pointer-events: none;
+}
+.corner { position: absolute; top: 17px; left: 17px; display: flex; align-items: center; gap: 7px; color: #e7dbf7; background: #ffffff14; border: 1px solid #ffffff19; border-radius: 9px; padding: 6px 9px; font-weight: 680; font-size: .76rem; }
+.center { display: grid; justify-items: center; gap: 9px; min-width: 0; }
+.digits { color: inherit; font: 690 clamp(4.3rem, 10.35vw, 9rem)/.98 var(--display); font-variant-numeric: tabular-nums; letter-spacing: -.066em; padding-right: .06em; white-space: nowrap; }
+.status { color: #e6d5ff; min-height: 1.25em; font-size: .92rem; font-weight: 660; }
+.timer[data-tone=holding] { color: #ffc99f; }
+.timer[data-tone=ready] { color: #97ffcb; }
+.timer[data-tone=ready] .status { color: #b6f8d3; }
+.hint { position: absolute; bottom: 19px; left: 12px; right: 12px; display: flex; justify-content: center; align-items: center; gap: 7px; color: #d3c4e5; font-size: .78rem; }
+.touch { display: none; }
+@media (pointer: coarse) {
+  .desktop, .keyboard { display: none; }
+  .touch { display: inline; }
+}
+@media (max-width: 680px) {
+  .timer { min-height: clamp(218px, 38dvh, 320px); border-radius: 18px; }
+  .corner { left: 12px; top: 12px; }
+  .digits { font-size: clamp(3.9rem, 17.5vw, 7rem); }
+  .hint { bottom: 14px; }
+}

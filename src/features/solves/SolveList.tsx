@@ -13,9 +13,6 @@ export function SolveList({ solves, t, language, compact, showAll, edit }: {
   showAll: () => void
   edit: (solve: Solve) => void
 }) {
-  const date = new Intl.DateTimeFormat(language === 'zh' ? 'zh-CN' : 'en', {
-    month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit',
-  })
   const title = compact ? t.recent : t.history
   return <section className={compact ? styles.compact : styles.panel} aria-label={title}>
     <div className={styles.header}>
@@ -30,7 +27,6 @@ export function SolveList({ solves, t, language, compact, showAll, edit }: {
         <Button className={styles.row} onClick={() => edit(solve)} aria-label={t.edit + ' ' + formatResult(solve.ms, solve.penalty)}>
           <span className={styles.index}>{String(solves.length - index).padStart(2, '0')}</span>
           <strong>{formatResult(solve.ms, solve.penalty)}</strong>
-          <time dateTime={new Date(solve.createdAt).toISOString()}>{date.format(solve.createdAt)}</time>
           <MoreHorizontal size={16} />
         </Button>
       </li>)}

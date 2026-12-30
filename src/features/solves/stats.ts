@@ -19,10 +19,16 @@ export function best(solves: Solve[]) {
   return Number.isFinite(fastest) ? fastest : null
 }
 
-export function average(solves: Solve[], size: 5 | 12): number | null {
+export function average(solves: Solve[], size: number): number | null {
   if (solves.length < size) return null
   const times = solves.slice(0, size).map(value).sort((a, b) => a - b).slice(1, -1)
   return times.reduce((sum, time) => sum + time, 0) / times.length
+}
+
+export function mean(solves: Solve[]): number | null {
+  if (!solves.length) return null
+  const total = solves.reduce((sum, solve) => sum + value(solve), 0)
+  return Number.isFinite(total) ? total / solves.length : Infinity
 }
 
 export interface PersonalRecord {

@@ -26,7 +26,15 @@
 .form input { color: var(--ink); border: 1px solid var(--border); padding: 8px; border-radius: 7px; background: #0e100c; }
 .setting input { flex: none; accent-color: var(--accent); width: 19px; height: 19px; }
 .data { padding-top: 13px; border-top: 1px solid var(--border); }
-.data h3 { font-size: .93rem; }
+.data h3 { display: flex; align-items: center; gap: 6px; font-size: .93rem; }
+.historyTools { display: grid; gap: 0; }
+.toolSettings { display: grid; margin-top: 9px; border-top: 1px solid var(--border); }
+.toolSetting { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; border-bottom: 1px solid var(--border); }
+.toolSetting label { display: flex; align-items: center; gap: 9px; font-size: .87rem; }
+.toolSetting input { width: 17px; height: 17px; accent-color: var(--accent); }
+.toolSetting > span { display: flex; align-items: center; gap: 2px; color: var(--muted); }
+.toolAction { display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 5px; color: inherit; background: transparent; }
+.toolAction:hover:not(:disabled) { color: var(--accent); background: var(--control-hover); }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .secondary, .primary, .danger { display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid var(--border); border-radius: 7px; padding: 9px 12px; color: var(--ink); background: #171a13; font-size: .87rem; font-weight: 660; }
 .secondary:hover, .secondary[aria-pressed=true] { background: var(--control-hover); border-color: #657640; color: var(--accent); }

@@ -18,7 +18,7 @@
   scrollbar-width: none;
 }
 .compact .rows:focus-visible, .compact .row:focus-visible { outline-offset: -2px; }
-.row { display: grid; grid-template-columns: minmax(3ch, auto) minmax(6ch, 1fr) minmax(0, auto) 16px; align-items: center; text-align: start; width: 100%; gap: 8px; min-height: 46px; border: 0; border-top: 1px solid var(--border); background: transparent; padding: 6px 3px; color: var(--ink); overflow-wrap: anywhere; }
+.row { display: grid; grid-template-columns: minmax(3ch, auto) minmax(6ch, 1fr) 16px; align-items: center; text-align: start; width: 100%; gap: 8px; min-height: 46px; border: 0; border-top: 1px solid var(--border); background: transparent; padding: 6px 3px; color: var(--ink); overflow-wrap: anywhere; }
 .row:hover { background: #1b1e16; }
 .row strong { font-variant-numeric: tabular-nums; font-size: .92rem; }
 .row time, .index, .row svg { font-size: .72rem; color: var(--muted); }

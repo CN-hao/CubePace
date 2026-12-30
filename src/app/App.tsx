@@ -1,6 +1,6 @@
 import { Button } from '@base-ui/react/button'
 import { useEffect, useRef, useState, type ChangeEvent } from 'react'
-import { Box, Check, Copy, Download, FolderPlus, Globe2, History, Layers3, RefreshCw, Settings2, Timer as TimerIcon, Upload, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, BarChart3, Box, Check, Copy, Download, Eye, EyeOff, FolderPlus, Globe2, History, Layers3, RefreshCw, Settings2, Timer as TimerIcon, Upload, X } from 'lucide-react'
 import { liveQuery } from 'dexie'
 import { SelectField } from '../components/SelectField'
 import { ScramblePanel, ScramblePreviewSlot } from '../features/scramble/ScramblePanel'
@@ -22,6 +22,22 @@ const defaultLanguage = (): Language => navigator.language.toLowerCase().startsW
 const preference = (key: string) => localStorage.getItem('cubepace.' + key)
 const setPreference = (key: string, value: string) => localStorage.setItem('cubepace.' + key, value)
 const languages = [{ value: 'zh', label: '简体中文' }, { value: 'en', label: 'English' }] as const
+type DashboardToolId = 'metrics' | 'recent'
+type DashboardTool = { id: DashboardToolId; enabled: boolean }
+const defaultDashboardTools: DashboardTool[] = [{ id: 'metrics', enabled: true }, { id: 'recent', enabled: true }]
+
+function readDashboardTools(): DashboardTool[] {
+  try {
+    const saved = JSON.parse(preference('dashboardTools') ?? 'null') as unknown
+    if (!Array.isArray(saved)) return defaultDashboardTools
+    const known = saved.filter((item): item is DashboardTool => item && typeof item === 'object'
+      && ((item as DashboardTool).id === 'metrics' || (item as DashboardTool).id === 'recent')
+      && typeof (item as DashboardTool).enabled === 'boolean')
+    return [...known, ...defaultDashboardTools.filter((item) => !known.some((savedItem) => savedItem.id === item.id))]
+  } catch {
+    return defaultDashboardTools
+  }
+}
 
 export function App() {
   const [language, setLanguage] = useState<Language>(() => {
@@ -44,6 +60,7 @@ export function App() {
   const [celebration, setCelebration] = useState<{ id: string; records: PersonalRecord[] } | null>(null)
   const [saving, setSaving] = useState(false)
   const [notice, setNotice] = useState<{ message: string; undo?: () => void } | null>(null)
+  const [dashboardTools, setDashboardTools] = useState<DashboardTool[]>(readDashboardTools)
   const input = useRef<HTMLInputElement>(null)
   const sessionNameInput = useRef<HTMLInputElement>(null)
   const modalBusy = useRef(false)
@@ -70,6 +87,10 @@ export function App() {
     const timeout = window.setTimeout(() => setNotice(null), 4000)
     return () => window.clearTimeout(timeout)
   }, [notice])
+
+  useEffect(() => {
+    setPreference('dashboardTools', JSON.stringify(dashboardTools))
+  }, [dashboardTools])
 
   useEffect(() => {
     if (!celebration) return
@@ -171,12 +192,24 @@ export function App() {
     }
   }
 
-  const scores = <>
-    <SolveSummary solves={currentSolves} t={t} compact={page === 'practice'} />
-    <SolveList key={session?.id} solves={currentSolves} t={t} language={language} compact={page === 'practice'}
-      showAll={() => { if (!selectionLocked) { setCelebration(null); setPage('history') } }}
-      edit={(solve) => { if (!selectionLocked) setModal(solve) }} />
-  </>
+  function moveDashboardTool(id: DashboardToolId, direction: -1 | 1) {
+    setDashboardTools((items) => {
+      const index = items.findIndex((item) => item.id === id)
+      const nextIndex = index + direction
+      if (index < 0 || nextIndex < 0 || nextIndex >= items.length) return items
+      const next = [...items]
+      ;[next[index], next[nextIndex]] = [next[nextIndex], next[index]]
+      return next
+    })
+  }
+
+  function renderScores(compact: boolean) {
+    return dashboardTools.filter((tool) => tool.enabled).map((tool) => tool.id === 'metrics'
+      ? <SolveSummary key={tool.id} solves={currentSolves} t={t} compact={compact} />
+      : <SolveList key={tool.id + session?.id} solves={currentSolves} t={t} language={language} compact={compact}
+        showAll={() => { if (!selectionLocked) { setCelebration(null); setPage('history') } }}
+        edit={(solve) => { if (!selectionLocked) setModal(solve) }} />)
+  }
 
   return <>
     <AppLayout header={<>
@@ -234,8 +267,8 @@ export function App() {
             {t.saveError} <Button className={styles.secondary} onClick={() => void saveSolve(pendingSolve)}>{t.retry}</Button>
           </div>}
         </div>
-        <aside className={practiceStyles.sidebar} aria-label={sessionName}>{scores}</aside>
-      </div> : scores}
+        <aside className={practiceStyles.sidebar} aria-label={sessionName}>{renderScores(true)}</aside>
+      </div> : <div className={styles.historyTools}>{renderScores(false)}</div>}
     </AppLayout>
     <input ref={input} type="file" accept=".json,application/json" hidden onChange={(event) => void readBackup(event)} />
     {modal === 'settings' && <Dialog title={t.settings} closeLabel={t.close} close={() => setModal(null)}>
@@ -249,6 +282,20 @@ export function App() {
           setPreference('inspection', String(event.target.checked))
         }} />
       </label>
+      <div className={styles.data}>
+        <h3><BarChart3 size={16} /> {t.tools}</h3>
+        <div className={styles.toolSettings}>
+          {dashboardTools.map((tool, index) => <div className={styles.toolSetting} key={tool.id}>
+            <label><input type="checkbox" checked={tool.enabled} onChange={() => setDashboardTools((items) => items.map((item) => item.id === tool.id ? { ...item, enabled: !item.enabled } : item))} />
+              {tool.id === 'metrics' ? t.metrics : t.recent}</label>
+            <span>
+              <Button className={styles.toolAction} aria-label={t.moveUp} title={t.moveUp} disabled={index === 0} onClick={() => moveDashboardTool(tool.id, -1)}><ArrowUp size={15} /></Button>
+              <Button className={styles.toolAction} aria-label={t.moveDown} title={t.moveDown} disabled={index === dashboardTools.length - 1} onClick={() => moveDashboardTool(tool.id, 1)}><ArrowDown size={15} /></Button>
+              {tool.enabled ? <Eye size={15} aria-hidden="true" /> : <EyeOff size={15} aria-hidden="true" />}
+            </span>
+          </div>)}
+        </div>
+      </div>
       <div className={styles.data}><h3>{t.data}</h3><p>{t.dataHint}</p>
         <div className={styles.actions}>
           <Button className={styles.secondary} disabled={storage !== 'ready'} onClick={() => input.current?.click()}><Upload size={17} /> {t.import}</Button>

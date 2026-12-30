@@ -1,11 +1,11 @@
 .summary, .compact { display: grid; flex: none; border-block: 1px solid var(--border); gap: 10px; }
-.summary { grid-template-columns: repeat(4, minmax(0, 1fr)); padding-block: 16px 18px; }
+.summary { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); padding-block: 16px 18px; }
 .summary > div, .compact > div { min-inline-size: 0; }
 .summary > div { display: grid; justify-items: center; align-content: start; gap: 9px; text-align: center; }
 .summary span, .compact span { display: flex; align-items: center; min-block-size: 17px; gap: 6px; color: var(--muted); font-size: .77rem; font-weight: 600; }
 .summary svg, .compact svg { flex: none; }
 .summary strong, .compact strong { font: 680 clamp(1.25rem, 2.5vw, 1.72rem)/1 var(--display); letter-spacing: -.025em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.compact { border-block-start: 0; padding-block: 8px 17px; }
+.compact { grid-template-columns: repeat(2, minmax(0, 1fr)); border-block-start: 0; padding-block: 8px 17px; }
 .compact > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .compact strong { font-size: 1.16rem; text-align: end; }
 
@@ -13,7 +13,4 @@
   .summary { gap: 10px 6px; padding-block: 13px 14px; }
   .summary span { font-size: .75rem; }
   .summary svg { display: none; }
-}
-@media (max-width: 360px) {
-  .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

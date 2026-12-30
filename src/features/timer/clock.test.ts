@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { formatResult, inspectionPenalty, release, type Clock } from './clock'
-import { average, type Solve } from '../solves/stats'
+import { average, mean, type Solve } from '../solves/stats'
 
 describe('practice timing', () => {
   const idle: Clock = { phase: 'idle' }
@@ -26,5 +26,14 @@ describe('practice timing', () => {
     solves[3].penalty = 'DNF'
     expect(average(solves, 5)).toBe(Infinity)
     expect(average(solves, 12)).toBeNull()
+  })
+
+  it('calculates the session mean and keeps DNF visible', () => {
+    const solves: Solve[] = [1000, 2000, 3000].map((ms, index) => ({
+      id: String(index), sessionId: 'default', createdAt: index, scramble: '', ms, penalty: 'none',
+    }))
+    expect(mean(solves)).toBe(2000)
+    solves[2].penalty = 'DNF'
+    expect(mean(solves)).toBe(Infinity)
   })
 })

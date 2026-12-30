@@ -56,12 +56,14 @@ test('desktop pages share the same frame and practice keeps scores beside the ti
     const practiceFrame = await frame.boundingBox()
     if (!timerBox || !scoresBox || !previewBox || !practiceFrame) throw new Error('Missing desktop practice layout')
 
-    expect(timerBox.x).toBeLessThan(viewport.width * .05)
+    expect(Math.min(timerBox.x, previewBox.x)).toBeLessThan(viewport.width * .05)
     expect(scoresBox.x).toBeGreaterThan(timerBox.x + timerBox.width)
     expect(viewport.width - (scoresBox.x + scoresBox.width)).toBeLessThan(viewport.width * .05)
-    expect(previewBox.x).toBe(timerBox.x)
-    expect(previewBox.y).toBeGreaterThanOrEqual(timerBox.y + timerBox.height - 1)
-    expect(previewBox.width).toBeGreaterThanOrEqual(viewport.width >= 1920 ? 200 : 132)
+    if (viewport.width >= 1100) {
+      expect(previewBox.x + previewBox.width).toBeLessThan(timerBox.x)
+    } else {
+      expect(previewBox.y).toBeGreaterThanOrEqual(timerBox.y + timerBox.height - 1)
+    }
     expect(viewport.height - (previewBox.y + previewBox.height)).toBeLessThanOrEqual(60)
     expect(await page.evaluate(() => ({
       width: document.documentElement.scrollWidth,
@@ -75,6 +77,38 @@ test('desktop pages share the same frame and practice keeps scores beside the ti
       width: practiceFrame.width,
     })
     await nav.getByRole('button', { name: 'Practice' }).click()
+  }
+})
+
+test('timer and scramble preview fit portrait, landscape and wide windows during inspection', async ({ page }) => {
+  await openPractice(page)
+  await page.getByRole('button', { name: 'Settings' }).click()
+  await page.getByRole('checkbox', { name: /Inspection/ }).check()
+  await page.keyboard.press('Escape')
+  const timer = page.locator('[data-timer]')
+  await timer.focus()
+  await page.keyboard.down('Space')
+  await expect(timer).toHaveAttribute('data-tone', 'ready')
+  await page.keyboard.up('Space')
+  await expect(timer).toHaveAttribute('data-phase', 'inspection')
+
+  const clock = page.getByTestId('clock')
+  const preview = page.getByRole('img', { name: 'Scramble preview' })
+  for (const viewport of [
+    { width: 320, height: 568 }, { width: 430, height: 932 },
+    { width: 667, height: 375 }, { width: 844, height: 390 },
+    { width: 768, height: 1024 }, { width: 1366, height: 768 },
+    { width: 3440, height: 1440 },
+  ]) {
+    await page.setViewportSize(viewport)
+    await expect(clock).toBeInViewport({ ratio: 1 })
+    await expect(preview).toBeInViewport({ ratio: 1 })
+    await expect(timer.getByText('Hold, then release to start solving')).toBeInViewport({ ratio: 1 })
+    const clockBox = await clock.boundingBox()
+    const previewBox = await preview.boundingBox()
+    if (!clockBox || !previewBox) throw new Error('Missing practice layout')
+    expect(previewBox.x + previewBox.width <= clockBox.x || clockBox.y + clockBox.height <= previewBox.y).toBe(true)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(viewport.width)
   }
 })
 

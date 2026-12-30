@@ -127,9 +127,10 @@ export function Timer({ enabled, inspection, showGuide, t, onSolve, onActivity, 
     onLostPointerCapture={(event) => cancel(event.pointerId)}
   >
     <span className={styles.center}>
-      <span className={styles.digits} data-testid="clock" data-wide={digits.length > 5 ? true : undefined}>{digits}</span>
+      <span className={styles.digits} data-testid="clock" data-inspecting={inspecting || undefined}
+        style={{ fontSize: `min(var(--clock-size), ${140 / digits.length}cqi)` }}>{digits}</span>
       <span className={styles.status} role="status">{status}</span>
+      <span className={styles.hint}>{display.phase === 'inspection' ? t.inspectionHint : ''}</span>
     </span>
-    {display.phase === 'inspection' && <span className={styles.hint}>{t.inspectionHint}</span>}
   </button>
 }

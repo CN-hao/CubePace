@@ -1,16 +1,22 @@
-.practice { min-inline-size: 0; }
-.timerArea { position: relative; container-type: inline-size; }
+.columns { flex: 1; display: grid; }
+.practice { min-inline-size: 0; display: flex; flex-direction: column; }
+.stage {
+  --preview-width: clamp(128px, 26vmin, 216px);
+  flex: 1;
+  display: grid;
+  grid-template: minmax(210px, 1fr) auto / minmax(0, 1fr);
+  gap: 8px;
+}
+.timerArea { position: relative; display: grid; container-type: size; }
+.preview { inline-size: var(--preview-width); justify-self: center; }
 .sidebar { display: none; }
 
-@media (width > 800px) {
+@media (width > 800px) and (height > 520px) {
   .columns {
-    flex: 1;
-    display: grid;
     grid-template-columns: minmax(0, 1fr) clamp(245px, 22vw, 380px);
     gap: clamp(24px, 3vw, 56px);
   }
-  .practice { display: flex; flex-direction: column; }
-  .timerArea { flex: 1; display: grid; container-type: size; min-block-size: 190px; }
+  .stage { grid-template-rows: minmax(176px, 1fr) auto; }
   .sidebar {
     display: flex;
     flex-direction: column;
@@ -18,4 +24,18 @@
     border-inline-start: 1px solid var(--border);
     padding-inline-start: clamp(20px, 2.5vw, 36px);
   }
+}
+
+@media (width >= 1100px), (width >= 560px) and (height <= 520px) {
+  .stage {
+    --preview-width: clamp(112px, 25vmin, 220px);
+    grid-template: minmax(184px, 1fr) / var(--preview-width) minmax(0, 1fr) var(--preview-width);
+    column-gap: clamp(8px, 1vw, 24px);
+  }
+  .timerArea { grid-area: 1 / 2; }
+  .preview { grid-area: 1 / 1; align-self: end; }
+}
+
+@media (width >= 560px) and (height <= 520px) {
+  .stage { grid-template-rows: minmax(144px, 1fr); }
 }

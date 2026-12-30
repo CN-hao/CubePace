@@ -212,23 +212,27 @@ export function App() {
               }}><Copy size={17} /></Button>
               <Button className={styles.icon} aria-label={t.next} title={t.next} disabled={selectionLocked || scrambleState === 'pending'} onClick={() => void nextScramble()}><RefreshCw size={18} /></Button>
           </>} />
-          <div className={practiceStyles.timerArea}>
-            <Timer key={session?.id} enabled={timerEnabled} showGuide={showGuide}
-              t={t} inspection={inspection} last={pendingSolve ?? latest} onActivity={(isActive) => {
-                setActive(isActive)
-                if (isActive) setCelebration(null)
-              }} onSolve={(ms, penalty) => {
-                if (!session) return
-                void saveSolve({ id: crypto.randomUUID(), sessionId: session.id, ms, penalty, scramble, createdAt: Date.now() })
-              }}
-            />
-            {showGuide && <TimerGuide t={t} onDismiss={() => setGuideSeen(true)} />}
-            {celebration && <RecordCelebration key={celebration.id} records={celebration.records} t={t} />}
+          <div className={practiceStyles.stage}>
+            <div className={practiceStyles.timerArea}>
+              <Timer key={session?.id} enabled={timerEnabled} showGuide={showGuide}
+                t={t} inspection={inspection} last={pendingSolve ?? latest} onActivity={(isActive) => {
+                  setActive(isActive)
+                  if (isActive) setCelebration(null)
+                }} onSolve={(ms, penalty) => {
+                  if (!session) return
+                  void saveSolve({ id: crypto.randomUUID(), sessionId: session.id, ms, penalty, scramble, createdAt: Date.now() })
+                }}
+              />
+              {showGuide && <TimerGuide t={t} onDismiss={() => setGuideSeen(true)} />}
+              {celebration && <RecordCelebration key={celebration.id} records={celebration.records} t={t} />}
+            </div>
+            <div className={practiceStyles.preview}>
+              <ScramblePreviewSlot scramble={scrambleState === 'error' ? '' : scramble} label={t.preview} />
+            </div>
           </div>
           {pendingSolve && !saving && <div className={styles.error} role="alert">
             {t.saveError} <Button className={styles.secondary} onClick={() => void saveSolve(pendingSolve)}>{t.retry}</Button>
           </div>}
-          <ScramblePreviewSlot scramble={scrambleState === 'error' ? '' : scramble} label={t.preview} />
         </div>
         <aside className={practiceStyles.sidebar} aria-label={sessionName}>{scores}</aside>
       </div> : scores}

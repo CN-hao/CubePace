@@ -15,8 +15,6 @@
   overflow-wrap: break-word;
 }
 .preview {
-  inline-size: clamp(132px, min(16vw, 23dvh), 224px);
   aspect-ratio: 4 / 3;
-  flex: none;
   pointer-events: none;
 }

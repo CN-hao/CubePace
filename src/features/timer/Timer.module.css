@@ -3,8 +3,8 @@
   display: grid;
   place-items: center;
   width: 100%;
-  min-height: clamp(265px, 42vh, 430px);
-  padding: 22px 4px 48px;
+  min-block-size: 0;
+  padding: 8px 4px 44px;
   border: 0;
   border-radius: 8px;
   color: var(--ink);
@@ -14,13 +14,19 @@
   user-select: none;
   -webkit-user-select: none;
 }
-.center { display: grid; justify-items: center; gap: 10px; min-width: 0; }
-.digits { color: inherit; font: 665 clamp(7rem, 16vw, 13.5rem)/.91 'Inter Variable', var(--display); font-variant-numeric: tabular-nums; letter-spacing: -.083em; padding-right: .079em; white-space: nowrap; }
-.digits[data-wide] { font-size: clamp(5rem, 12.5vw, 11rem); }
+.center { display: grid; justify-items: center; gap: 6px; min-width: 0; }
+.digits {
+  --clock-size: min(28cqi, max(3rem, calc(75cqb - 48px)), 17rem);
+  color: inherit;
+  font: 665 1rem/1 'Inter Variable', var(--display);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.digits[data-inspecting] { --clock-size: min(28cqi, max(3rem, calc(65cqb - 42px)), 12rem); }
 .status { color: var(--muted); min-height: 1.25em; font-size: .86rem; font-weight: 690; }
 .timer[data-tone=holding] .digits, .timer[data-tone=holding] .status { color: #ffb56d; }
 .timer[data-tone=ready] .digits, .timer[data-tone=ready] .status { color: var(--accent); }
-.hint { position: absolute; bottom: 18px; left: 10px; right: 10px; display: flex; justify-content: center; align-items: center; gap: 8px; color: var(--muted); font-size: .8rem; }
+.hint { min-block-size: 1.2em; color: var(--muted); font-size: .8rem; text-align: center; }
 .guide { position: absolute; inset: auto 8px 3px; display: flex; align-items: center; justify-content: center; gap: 2px; pointer-events: none; }
 .guide p { color: var(--muted); font-size: .81rem; line-height: 1.45; text-align: center; }
 .guide button { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border: 0; border-radius: 8px; color: var(--muted); background: transparent; pointer-events: auto; }
@@ -29,15 +35,4 @@
 @media (pointer: coarse) {
   .desktop { display: none; }
   .touch { display: inline; }
-}
-@media (width > 800px) {
-  .timer { min-height: 0; }
-  .digits { font-size: clamp(5.5rem, min(25cqi, 50cqb), 21rem); }
-  .digits[data-wide] { font-size: clamp(3rem, min(17cqi, 44cqb), 17rem); }
-  .guide { bottom: clamp(3px, 12%, 96px); }
-}
-@media (max-width: 680px) {
-  .timer { min-height: clamp(220px, 38dvh, 322px); }
-  .digits { font-size: clamp(4.7rem, 23vw, 11rem); }
-  .digits[data-wide] { font-size: clamp(3.4rem, 15.5vw, 7.4rem); }
 }

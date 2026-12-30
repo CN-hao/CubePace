@@ -11,7 +11,7 @@
 .nav button:hover:not(:disabled) { color: var(--ink); }
 .icon { flex: none; display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 8px; background: transparent; border: 0; color: var(--muted); transition: background .15s, color .15s; }
 .icon:hover:not(:disabled) { background: #292e21; color: var(--accent); }
-.heading { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 18px; min-height: 40px; }
+.heading { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: clamp(6px, .8vw, 10px); min-height: 44px; }
 .heading h1:not(.visuallyHidden) { font: 735 2.2rem/1.05 var(--display); letter-spacing: -.045em; }
 .sessions { margin-inline-start: auto; display: flex; align-items: center; gap: 3px; min-width: 0; }
 .sessions .sessionSelect { min-width: 130px; max-width: min(240px, 49vw); border-color: transparent; background: transparent; }
@@ -44,7 +44,7 @@
 .toast > svg { color: var(--accent); }
 .toast button { display: grid; place-items: center; min-height: 30px; min-width: 30px; border: 0; border-radius: 5px; color: var(--accent); background: #ffffff10; }
 @media (max-width: 680px) {
-  .heading { margin-bottom: 10px; }
+  .heading { margin-bottom: 6px; }
   .nav { gap: 15px; }
 }
 @media (max-width: 420px) {
